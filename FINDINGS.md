@@ -4,11 +4,12 @@ Running record of what the data turned out to be, as opposed to what it was
 supposed to be. Each item is measured, reproducible from the scripts named
 beside it, and several of them changed the design.
 
-**Scope of the figures below:** EAGLE-I 2014–2017 (43,013,005 observations,
-four of the twelve archive years) unless stated otherwise. Storm Events figures
-are 2015. The remaining years are still downloading; every count here is
-expected to move and will be re-measured before M0 closes. Ratios and
-structural facts are not expected to move.
+**Scope:** EAGLE-I 2014–2025, all twelve years, **249,316,543 observations**,
+unless a section says otherwise. Sections marked *(2014–2017)* were measured on
+the partial archive and are kept with their correction beside them, because the
+correction is itself a finding. Storm Events figures are the full 2014–2025
+panel except where 2015 is named. Event-segmentation figures are 2014–2017 and
+will be restated when M1 opens.
 
 ---
 
@@ -34,10 +35,21 @@ silence that is ambiguous.
 
 ## 2. The naive equity story is false, and it was checked before it was pitched
 
-`analysis/coverage.py`
+`analysis/coverage.py` · full-archive numbers in
+[`Blackstart_M0_Summary.md`](Blackstart_M0_Summary.md)
 
 The intended headline was *"the poorest counties are invisible in the outage
-data."*
+data."* The conclusion survived full re-measurement. The magnitudes did not.
+
+On all twelve years, coverage is graded by ownership and flat in income: the
+never-observed and under-25%-covered bands both have a **median non-IOU utility
+share of 1.00**, while median income across every coverage band sits between
+$60,324 and $62,950. **465 counties, 20.1 million people, appear in under 75%
+of the 134-month panel.** The 2014–2017 figures below overstated the missing
+population by a factor of 24, because EAGLE-I's collection grew from 2,152
+counties in 2014 to 3,076 in 2025.
+
+*(2014–2017, retained for the record:)*
 
 | Characteristic | Observed (median) | Never observed (median) | p |
 |---|---|---|---|
@@ -274,9 +286,27 @@ classified utilities (1,827 Municipal, 861 Cooperative, 177 Investor Owned) and
 
 `analysis/coverage.py`
 
-**1,278 of 110,961 fifteen-minute stamps (1.15%) have no observation from any
-county in America.** The longest single national blind spot runs **24.5 hours**,
-from 2015-01-06 22:45 to 2015-01-07 23:15.
+**1,947 of 391,568 fifteen-minute stamps (0.497%) have no observation from any
+county in America**, across 494 separate gaps. The longest single national blind
+spot runs **24.5 hours**, from 2015-01-06 22:45 to 2015-01-07 23:15.
+
+### About 39% of those blind spots are the same missing holiday
+
+The next-longest gaps are not storms or server failures. They are file
+boundaries:
+
+| Years | Last timestamp in the annual file |
+|---|---|
+| **2014–2021** | `12-31 00:00:00` |
+| 2022–2025 | `12-31 23:45:00` |
+
+For eight consecutive years the archive stops at midnight on 31 December and
+resumes at midnight on 1 January. **The whole of New Year's Eve is absent from
+2014 through 2021** — roughly 760 of the 1,947 unobserved stamps.
+
+Anyone computing an annual outage total from these files is missing one day per
+year for eight years, and the missing day is a public holiday with heavy
+residential load.
 
 A county absent from a tick may have had power. A tick absent from the archive
 means nobody was recording, and every outage running through it is invisible

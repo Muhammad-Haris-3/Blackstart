@@ -1,0 +1,203 @@
+# Blackstart — Pre-registration v1.0
+
+**Committed 2026-09-02, before any restoration time has been computed, before
+any storm has been joined to any outage, and before any outcome has been
+regressed on income.**
+
+This document fixes the estimand, the sample, the model, the decision
+thresholds and the failure conditions. Everything below was written while the
+event table existed only as a parameter sweep with no covariates attached. If
+any of it changes, the change is a numbered amendment with the reason recorded
+and this version retained in git history.
+
+---
+
+## 0. What was known when this was written
+
+The credibility of everything below depends on being exact about this.
+
+**Known — the exposure and coverage distributions, separately:**
+
+- 249,316,543 observations, 3,113 counties, 2014-11-01 to 2025-12-31.
+- Coverage: 50 counties never observed; 465 counties (20.1M people) present for
+  under 75% of the 134-month panel; coverage graded by utility ownership
+  (fractional logit OR 0.057, CI [0.038, 0.087]) and flat in income (median
+  income $60,324–$62,950 across every coverage band).
+- 1,947 of 391,568 stamps unobserved nationally; New Year's Eve absent
+  2014–2021.
+- Event segmentation at 27 parameter sets, 2014–2017 only: event counts vary
+  12.6×, median duration 1.75–2.00 h (1.14×). Censoring by collection gap
+  1.74% at defaults.
+- Storm Events: 771,302 events, 118,189 episodes, 93.3% placed on counties.
+- EIA-861: the major-event-day exclusion removes 45–76% of reported outage time
+  per year, 2014–2023. This is a finding about *reported* reliability and
+  involves no EAGLE-I data.
+- MCC.csv unusable as a denominator for 83 counties (8.0M people); repaired
+  denominator built and validated.
+
+**Not known — nothing below has been looked at:**
+
+- Any association, of any kind, between any restoration time and income,
+  poverty, rurality, ownership, or any other county characteristic.
+- Any event-level join between a storm and an outage.
+- Any survival curve, hazard ratio, coefficient or cross-tabulation of duration
+  against any covariate.
+
+The event durations described above are pooled marginal distributions. Their
+joint distribution with anything else is unexamined.
+
+---
+
+## 1. The estimand
+
+**Among counties hit by the same storm episode, with comparable measured storm
+severity and comparable utility ownership, does time-to-restoration differ by
+county median household income?**
+
+Estimand: the difference in median time-to-restoration between the lowest and
+highest income quartile of counties, within storm episode, expressed in hours
+and as an acceleration factor.
+
+This is a *within-storm* comparison by construction. The alternative — comparing
+counties across different storms — is not the question and will not be reported
+as if it were.
+
+## 2. Sample
+
+Included:
+
+- County-events constructed by `analysis/events.py` at the primary parameter
+  set (§3), 2015–2025. **2014 is excluded**: the archive begins 1 November 2014
+  and two months is not a year.
+- Only county-events whose county is observed in EAGLE-I for the **entire
+  calendar month** containing the event. A county that enters the record
+  mid-storm has an unknowable start.
+- Only county-events matched to a storm episode under §4.
+
+Excluded, with the exclusion counted and reported:
+
+- Counties never observed, and county-months outside a county's observed window.
+- Puerto Rico, Guam, American Samoa and the Northern Mariana Islands: coverage
+  history shows 0% or step-change coverage, and no defensible denominator.
+- Connecticut for 2025-05-29 to 2025-06-02, where two geographies are live at
+  once. Connecticut otherwise enters under the per-timestamp crosswalk.
+
+## 3. Event construction
+
+Primary parameter set, fixed here:
+
+| Parameter | Value |
+|---|---|
+| `min_customers` | 25 |
+| `min_frac_customers` | 0.005 (0.5% of the repaired denominator) |
+| `gap_tolerance_ticks` | 2 (30 minutes) |
+| `min_duration_ticks` | 2 (30 minutes) |
+
+Outcome: **`restore_hours_from_peak`** — hours from the tick of peak customers
+out to the last tick above the floor. Peak-referenced rather than
+start-referenced because the start of an outage is contaminated by the storm
+still arriving, while the peak is the moment restoration begins.
+
+Censoring, all three kinds carried into the model rather than dropped:
+
+- **Right-censored** where the event's last tick precedes a collection gap or
+  the end of the archive.
+- **Left-truncated** where the event's first tick follows a collection gap.
+- **Interval-censored at 15 minutes** for every event, because the grid is.
+
+**Robustness requirement: the primary result must hold in sign and significance
+across all 27 parameter sets in the sweep.** If it does not, there is no
+finding, and the sweep table is published in place of the estimate.
+
+## 4. Storm join
+
+- A county-event is matched to a storm episode if the county appears in that
+  episode's placed-county set (§ zone expansion) and the event's peak tick falls
+  within **[episode begin − 6 h, episode end + 24 h]** in UTC.
+- The window is fixed here at ±6/+24 hours. **Sensitivity is reported over
+  {±3/+12, ±6/+24, ±12/+48}** and the primary result must survive all three.
+- Storm times are converted to UTC under the **local-standard-time** reading.
+  The daylight reading is the sensitivity check; the primary result must survive
+  both, and the 65.6% of events affected makes this non-optional.
+- Severity is taken from **reanalysis wind gust and ice accretion**, not from
+  Storm Events `MAGNITUDE`, which is populated on under half of events and is a
+  report rather than a measurement.
+- County-events matching more than one episode are assigned to the episode whose
+  window centre is nearest the peak tick, and the multiply-matched count is
+  reported.
+
+## 5. Models
+
+**Primary — stratified Cox proportional hazards.**
+Time-to-restoration from peak, stratified by storm episode (so the baseline
+hazard is estimated within storm and never across storms), with a shared frailty
+term by utility. Covariates: income quartile (the estimand), log population,
+rural-urban continuum code, non-IOU share of utilities, peak fraction of
+customers out, and reanalysis severity. Inverse-probability weights from the M0
+coverage model.
+
+Proportional hazards is **tested, not assumed**, via Schoenfeld residuals. If it
+fails for the income term, the primary switches to an **accelerated failure time
+model** with a log-logistic baseline, and that switch is reported as a deviation.
+
+**Secondary — competing risks.** Restoration versus rolling into a second storm
+episode, via Fine–Gray subdistribution hazards.
+
+**Falsification, all pre-specified:**
+
+- **Placebo window:** the same model on the 14 days *preceding* each episode.
+  A significant income effect there indicates confounding, not restoration.
+- **Negative control outcome:** blue-sky events (no episode within the window).
+  Income should not predict their duration through storm response.
+- **Negative control exposure:** substituting a covariate with no mechanism —
+  county land area — for income.
+- **Unobserved confounding:** E-value for the primary hazard ratio.
+
+## 6. Decision thresholds
+
+Fixed before any estimate exists.
+
+| Outcome | Threshold |
+|---|---|
+| **Positive** | Hazard ratio for lowest vs highest income quartile ≤ **0.90** (i.e. ≥10% slower restoration), 95% CI excluding 1.0, surviving all 27 segmentation sets, all 3 join windows and both DST readings |
+| **Null** | CI includes 1.0, **and** the design has power ≥0.80 to detect HR 0.90 at the realised sample size |
+| **Underpowered** | CI includes 1.0 and power < 0.80 — reported as underpowered, never as null |
+| **Unanswerable** | Manski-style worst-case bounds on the HR span 1.0 after coverage weighting |
+
+Power is computed from the realised number of events and episodes **before** the
+model is fitted, and recorded.
+
+**A null result is published with the same prominence as a positive one.** So is
+"unanswerable".
+
+## 7. What would make this fail
+
+- **The bounds are too wide.** If coverage weighting and worst-case bounds
+  cannot separate income quartiles, the answer is *"public data cannot answer
+  this question, and here is the proof."*
+- **The segmentation drives the result.** If the sign flips across the 27
+  parameter sets, there is no finding.
+- **The join window drives the result.** If it moves across the three windows,
+  the join is measuring coincidence.
+- **The DST reading drives the result.** A one-hour clock ambiguity should not
+  change a multi-hour restoration difference. If it does, the join is too tight.
+- **The IOU restriction eats the question.** If, after conditioning on
+  ownership, the observed sample has too little income variation within storm
+  episodes, the comparison cannot be made and the project says so.
+- **Proportional hazards fails and the AFT disagrees with the Cox.** Two models
+  disagreeing about the sign is a finding about the data, not about restoration.
+
+## 8. Reporting commitments
+
+- Backtest and any live-forward results reported in separate columns, never
+  pooled.
+- Every exclusion counted, with its population.
+- The 27-set sweep table published beside the headline, not in an appendix.
+- The generalisation limit — investor-owned, more urban America — stated in the
+  headline, not the methods.
+- The major-event-day result (§0) reported separately and never merged with the
+  restoration estimate; one is arithmetic on filings, the other is a model.
+
+---
+
+*Amendments below this line, numbered, dated, with reasons. None yet.*
