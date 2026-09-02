@@ -1,0 +1,259 @@
+# Blackstart — Findings
+
+Running record of what the data turned out to be, as opposed to what it was
+supposed to be. Each item is measured, reproducible from the scripts named
+beside it, and several of them changed the design.
+
+**Scope of the figures below:** EAGLE-I 2014–2017 (43,013,005 observations,
+four of the twelve archive years) unless stated otherwise. Storm Events figures
+are 2015. The remaining years are still downloading; every count here is
+expected to move and will be re-measured before M0 closes. Ratios and
+structural facts are not expected to move.
+
+---
+
+## 1. The absence carries two meanings, and the file cannot tell them apart
+
+`ingest/build_store.py`
+
+EAGLE-I is sparse: one row per county per 15-minute tick, existing only while
+someone was out. A county with no row either had nobody without power, or had
+nobody watching. Every published analysis of this dataset reads the second as
+the first.
+
+The archive is assembled by scraping utilities' public outage maps, so the
+distinction is not academic — it is the whole design.
+
+**Confirmed about the grid itself:** the 15-minute interval is real (39,932 of
+40,211 stamp transitions in 2014–2015 are exactly 15 minutes), `(fips, ts)` is
+unique across 43 million rows, every FIPS code is 5 digits, and no FIPS changes
+county name within the loaded years. The series is well-formed. It is only its
+silence that is ambiguous.
+
+---
+
+## 2. The naive equity story is false, and it was checked before it was pitched
+
+`analysis/coverage.py`
+
+The intended headline was *"the poorest counties are invisible in the outage
+data."*
+
+| Characteristic | Observed (median) | Never observed (median) | p |
+|---|---|---|---|
+| Median household income | $60,807 | $61,013 | **0.48** |
+| Poverty rate | 13.7% | 12.8% | 0.032 |
+| Rural-urban continuum code | 6 | 9 | 1.7e-41 |
+| Population | 28,356 | 7,254 | 2.7e-43 |
+| Non-IOU share of utilities | 0.70 | **1.00** | 1.1e-61 |
+
+Never-observed counties are **not poorer**. They are smaller, more rural, and
+served entirely by cooperatives and municipal utilities — the typical one has a
+non-IOU utility share of exactly 1.00.
+
+Logistic regression of *does this county ever appear*, n = 3,121,
+pseudo-R² = 0.289: non-IOU share of utilities **OR 0.003, 95% CI
+[0.001, 0.007], p = 2.5e-35**. Conditional on size, rurality and ownership,
+richer counties are very slightly *less* likely to be observed
+(OR 0.978 per $1,000, p = 1.4e-04).
+
+**Design consequence.** Income is close to orthogonal to being observed, so an
+income effect measured inside the observed sample is not manufactured by the
+sampling. But the observed sample is the investor-owned, more urban half of the
+country. That restriction belongs in the headline, not the appendix.
+
+---
+
+## 3. The mechanism reproduces a number it was never fitted to
+
+`analysis/coverage.py`
+
+Ownership is built from EIA-861 — different agency, mandatory annual filing,
+not a scrape. Against ORNL's own published state coverage for 2022:
+
+| | n | Pearson r | Spearman ρ | p |
+|---|---|---|---|---|
+| Published coverage vs non-IOU share | 50 states | −0.685 | **−0.785** | 1.5e-11 |
+| Published coverage vs cooperative share | 50 states | −0.356 | −0.514 | 1.3e-04 |
+
+Nebraska, the only entirely publicly-owned power state in the country, sits at
+**48.0% coverage** — and its covered-customer count does not move by a single
+meter across 2022 (min 496,518, max 496,518, of 1,034,499). That is not a
+scraper flickering. That is a fixed set of utilities that never report.
+
+---
+
+## 4. The customer denominator is wrong for 66 counties covering 6.9 million people
+
+`analysis/events.py`
+
+The archive ships `MCC.csv`, a modelled electricity customer count per county.
+It is the obvious denominator for normalising an outage into a percentage, and
+it is what any analyst would reach for.
+
+Across counties it behaves sensibly — the median county has **0.51 customers
+per resident** (p25 0.42, p75 0.61), which is what households-plus-businesses
+should look like.
+
+Then:
+
+| County | Population | MCC customers | Ratio |
+|---|---|---|---|
+| Buena Vista city, VA | 6,566 | **1** | 0.0002 |
+| Wahkiakum County, WA | 4,765 | **1** | 0.0002 |
+| Henderson County, NC | 119,230 | **24** | 0.0002 |
+| Waynesboro city, VA | 23,182 | **6** | 0.0003 |
+| New Hanover County, NC | 238,852 | 2,544 | 0.011 |
+| Durham County, NC | 336,892 | 6,008 | 0.018 |
+
+**66 counties, home to 6,890,986 people, report fewer than 0.15 customers per
+resident.** In 235 counties, EAGLE-I records more customers out at some moment
+than MCC says the county has customers at all — Buena Vista peaks at 1,420
+customers out against a modelled count of 1, a ratio of 1,420×.
+
+This fails silently. Divide by it and you get a plausible-looking percentage
+that is wrong by two orders of magnitude, in counties large enough to matter.
+North Carolina appears repeatedly, suggesting a state-level allocation failure
+rather than scattered noise.
+
+A first guess that the problem was Virginia's independent cities was **wrong**:
+as a class they are fine (0.462 customers per person, versus 0.449 for Virginia
+counties).
+
+**Design consequence.** Any relative threshold or per-capita normalisation must
+use a denominator validated against the 0.51 anchor, not MCC as shipped.
+
+---
+
+## 5. Storm Events splits along exactly the fault line that matters
+
+`ingest/storms.py`
+
+NOAA files each event against either a county (`CZ_TYPE` 'C') or an NWS
+forecast zone ('Z'). Zones are not counties. In 2015, the split is perfect:
+
+| Filed by **zone** — unplaceable on a county | Filed by **county** |
+|---|---|
+| Winter Weather, Winter Storm, Heavy Snow, Blizzard | Thunderstorm Wind |
+| High Wind, Strong Wind | Hail |
+| Cold/Wind Chill, Extreme Cold/Wind Chill | Flash Flood, Flood |
+| Drought, Dense Fog, High Surf | Tornado, Lightning, Heavy Rain |
+| **100% zone-filed** | **0% zone-filed** |
+
+Ice and wind take days to restore. Thunderstorms take hours. **Taking only
+county-filed events would have meant studying restoration times for exactly the
+storms that restore fastest** — a bias that would have looked like a clean
+dataset.
+
+Adding the NWS zone–county correlation file lifts placement from **60.6% to
+92.2%** of all 2015 events. Of the 4,505 still unplaceable, 2,513 (55.8%) are
+marine or coastal events with no land customers; the non-marine residual is
+1,992 events, 3.4% of the year, from zones redrawn since the 2024 snapshot.
+Counted, not dropped.
+
+Also measured for 2015: coordinates present on only **64.4%** of events,
+`MAGNITUDE` populated on **49.5%**, and 0 rows ending before they begin.
+
+---
+
+## 6. Two clocks, and one of them is ambiguous by an hour
+
+`ingest/storms.py`
+
+EAGLE-I timestamps are **UTC** — stated by the publisher, and confirmed
+independently here: the national customers-out profile peaks at 22Z and troughs
+at 09Z (US evening and pre-dawn), and there is no DST discontinuity at either
+2016 transition.
+
+Storm Events files **local** time with a standard-time offset in `CZ_TIMEZONE`
+("EST-5", "CST-6"). NOAA is not consistent about whether summer events are
+filed in local standard or local daylight time. That is a one-hour ambiguity
+affecting **36,763 of 57,907 rows (63.5%)** in 2015.
+
+Both readings are carried as separate columns rather than one being chosen
+silently, so M2 can test whether any result depends on the choice.
+
+---
+
+## 7. The county universe is not stable across a twelve-year panel
+
+`ingest/covariates.py`
+
+- **Connecticut abolished its counties.** Census PEP 2023 uses nine planning
+  regions (09110–09190); EAGLE-I 2014 uses the eight old counties
+  (09001–09015); EIA-861 2023 still files under the old county *names*. SAIPE
+  switches vintage between 2019 and 2022. A naive FIPS join drops 3.6 million
+  people without raising an error.
+- **Alaska keeps re-cutting its census areas.** EIA-861 2023 still reports
+  service territory for `Valdez Cordova`, `Wrangell Petersburg`,
+  `Prince of Wales Ketchikan` and `Skagway Hoonah Angoon`. One row names the
+  county `Not Applicable`.
+
+EIA county-name resolution currently stands at **11,746 of 11,782 rows
+(99.69%)**. All 36 failures are one of those two classes. They are being
+handled with an explicit sourced crosswalk, not fuzzy matching: fuzzy-matching
+a geography change produces a number, and the number is wrong.
+
+---
+
+## 8. EIA's ownership file covers only half the utilities that matter
+
+`ingest/covariates.py`
+
+`Sales_Ult_Cust` — the obvious source for utility ownership — covers **1,533 of
+the 2,912 utilities** in the service territory file. The 1,680 missing are
+short-form filers: overwhelmingly small cooperatives and municipals, which is
+precisely the population whose absence from the outage record is under test.
+
+Using it alone would have biased the mechanism variable toward zero. Ownership
+is now taken from `Utility_Data` + `Short_Form` + `Frame`, giving 3,419
+classified utilities (1,827 Municipal, 861 Cooperative, 177 Investor Owned) and
+**100%** coverage of territory-county rows.
+
+---
+
+## 9. The collector itself goes dark, and that is a different failure
+
+`analysis/coverage.py`
+
+**1,278 of 110,961 fifteen-minute stamps (1.15%) have no observation from any
+county in America.** The longest single national blind spot runs **24.5 hours**,
+from 2015-01-06 22:45 to 2015-01-07 23:15.
+
+A county absent from a tick may have had power. A tick absent from the archive
+means nobody was recording, and every outage running through it is invisible
+nationwide. The publisher's coverage figures are expressed as a customer
+fraction and do not account for this at all.
+
+---
+
+## 10. The unit of analysis does not exist and had to be built
+
+`analysis/events.py`
+
+There are no outages in this data, only a counter. Events are constructed by
+cutting each county's series into runs, with three choices that matter:
+
+- Runs are measured in **live ticks** from the national tick calendar, not
+  wall-clock time, so a collector gap does not manufacture two short outages
+  out of one long one — a failure that would bite hardest during large events,
+  which is when the collector is most likely to fall over.
+- An event touching a collection gap has an **unknown end**. It is flagged as
+  censored rather than being averaged in at a duration nobody observed.
+- The grid is 15 minutes, so every duration is **interval-censored** by
+  construction.
+
+At the current default parameters, 2014–2017: **247,728 events across 2,685
+counties**, median span 1.75 h, p90 6.5 h, p99 31.0 h, and **1.74% censored by
+a collection gap**.
+
+Sanity check on the tail: the longest genuine events include Roane and Clay
+counties, West Virginia, beginning 2016-06-23 09:30 with 74% and (per the
+broken MCC denominator) over 100% of customers out for roughly 340 hours — the
+June 2016 West Virginia floods, one of the deadliest US flood events of the
+decade. The segmentation finds real catastrophes.
+
+It also finds artifacts: LaSalle Parish, Louisiana shows a 1,046-hour "event"
+peaking at 261 customers — a small persistent count that never clears the
+floor. Distinguishing the two is what the parameter sweep is for, and the sweep
+is a deliverable rather than an appendix.

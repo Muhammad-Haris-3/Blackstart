@@ -1,0 +1,65 @@
+{
+  "run_at": "2026-09-02T15:33:31Z",
+  "tick_minutes": 15,
+  "defaults": {
+    "min_customers": 25,
+    "min_frac_customers": 0.005,
+    "gap_tolerance_ticks": 2,
+    "min_duration_ticks": 2
+  },
+  "at_defaults": {
+    "events": 247728,
+    "counties": 2685,
+    "censored_events": 4307,
+    "pct_censored": 1.74,
+    "median_span_hours": 1.75,
+    "p90_span_hours": 6.5,
+    "p99_span_hours": 31.0,
+    "max_span_hours": 1046.5,
+    "total_customer_hours": 1656164631.25,
+    "median_peak_customers_out": 342.0,
+    "seconds": 6.3
+  },
+  "duration_histogram": [
+    {
+      "bucket": "under 1h",
+      "n": 50709,
+      "pct": 20.47
+    },
+    {
+      "bucket": "1-2h",
+      "n": 80780,
+      "pct": 32.61
+    },
+    {
+      "bucket": "2-4h",
+      "n": 64757,
+      "pct": 26.14
+    },
+    {
+      "bucket": "4-8h",
+      "n": 33468,
+      "pct": 13.51
+    },
+    {
+      "bucket": "8-24h",
+      "n": 14329,
+      "pct": 5.78
+    },
+    {
+      "bucket": "1-3d",
+      "n": 2984,
+      "pct": 1.2
+    },
+    {
+      "bucket": "3-7d",
+      "n": 589,
+      "pct": 0.24
+    },
+    {
+      "bucket": "over 7d",
+      "n": 112,
+      "pct": 0.05
+    }
+  ]
+}
