@@ -536,7 +536,87 @@ minutes**. The fetcher was reverted to monthly.
 
 ---
 
-## 14. The storm panel
+## 14. The identifying sample is 76% of the headline, and it is not concentrated
+
+`analysis/effective_sample.py`
+
+263,118 matched events is a headline, not an identifying sample. The registered
+design compares counties hit by the **same** storm episode with episode fixed
+effects, and under that design two large groups contribute nothing at all: an
+episode containing one county has no contrast, and an episode whose counties
+all sit in one income quartile is absorbed entirely by its own fixed effect.
+
+The dangerous version of this failure is not that the sample shrinks. It is
+that a handful of unusually widespread episodes ends up carrying the whole
+estimate while the aggregate still *looks* like a quarter of a million
+observations — producing a confident coefficient with a tight interval resting
+on almost nothing. So it was measured before any model was fitted.
+
+Of 260,268 matched events with county income across 50,910 episodes:
+
+| Counties per episode | Episodes | Events | % of events |
+|---|---:|---:|---:|
+| 1 county | 23,485 | 31,745 | 12.20 |
+| 2–4 | 18,261 | 72,107 | 27.70 |
+| 5–9 | 6,353 | 69,250 | 26.61 |
+| 10–24 | 2,584 | 70,365 | 27.04 |
+| 25–99 | 227 | 16,801 | 6.46 |
+
+| Multi-county episodes, income spread | Episodes | Events | % of events |
+|---|---:|---:|---:|
+| All counties in one quartile | 7,255 | 31,607 | 12.14 |
+| Spans 2 quartiles | 12,029 | 66,827 | 25.68 |
+| Spans 3 | 5,923 | 73,303 | 28.16 |
+| Spans all 4 | 2,218 | 56,786 | 21.82 |
+
+**Identifying set: 196,916 events across 20,170 episodes — 75.66% of the
+headline.** Episodes spanning Q1 and Q4, the contrast the estimand is stated
+in, carry 76,717 events across 4,261 episodes (29.5%).
+
+The 24.34% that drops out does so for a structural reason, not at random:
+12.2% are single-county episodes and 12.1% are multi-county episodes with no
+income variation. Both are, on average, smaller and more local storms.
+
+### It is not concentrated, which is the part that mattered
+
+| | |
+|---|---|
+| Largest single episode | **0.24%** of identifying events |
+| Top 10 episodes | 1.43% |
+| Top 100 | 7.26% |
+| Top 1,000 | 28.35% |
+| **Episodes needed to reach 50%** | **3,050** |
+| Episodes needed to reach 90% | 13,127 |
+| Gini of episode sizes | 0.511 |
+
+No small group of storms carries the estimate. It would rest on thousands of
+episodes.
+
+### And the fixed effects leave enough income variation to work with
+
+| | |
+|---|---|
+| Income SD across all matched counties | $17,248 |
+| Income SD **within** episode | **$10,809** |
+| **Share of income variance surviving the fixed effects** | **39.3%** |
+| Median within-episode income range (identifying set) | $19,533 |
+| p90 within-episode income range | $45,959 |
+| Median counties per identifying episode | 4 |
+
+Episode fixed effects absorb 61% of the income variance, which is what they are
+for. The 39% left is the variation the estimand is measured on, and a median
+within-episode income range of $19,533 spans roughly a full national quartile
+(cuts at $52,476 / $60,833 / $70,598).
+
+**Design consequence.** The estimand is identified, and the eventual result
+generalises to **geographically widespread storms**. Isolated single-county
+events cannot enter a within-storm comparison and are not represented. That
+restriction joins the investor-owned restriction from §2 in the headline rather
+than the appendix.
+
+---
+
+## 15. The storm panel
 
 `ingest/storms.py`
 

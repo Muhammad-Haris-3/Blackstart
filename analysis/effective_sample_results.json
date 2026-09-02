@@ -1,0 +1,108 @@
+{
+  "run_at": "2026-09-02T20:06:50Z",
+  "headline_matched_events": 260268,
+  "episodes": 50910,
+  "national_income_quartile_cuts": [
+    52476.0,
+    60833.0,
+    70598.0
+  ],
+  "episodes_by_county_count": [
+    {
+      "counties_per_episode": "1 county",
+      "episodes": 23485,
+      "events": 31745,
+      "pct_of_events": 12.2
+    },
+    {
+      "counties_per_episode": "2-4",
+      "episodes": 18261,
+      "events": 72107,
+      "pct_of_events": 27.7
+    },
+    {
+      "counties_per_episode": "5-9",
+      "episodes": 6353,
+      "events": 69250,
+      "pct_of_events": 26.61
+    },
+    {
+      "counties_per_episode": "10-24",
+      "episodes": 2584,
+      "events": 70365,
+      "pct_of_events": 27.04
+    },
+    {
+      "counties_per_episode": "25-99",
+      "episodes": 227,
+      "events": 16801,
+      "pct_of_events": 6.46
+    },
+    {
+      "counties_per_episode": "100+",
+      "episodes": 0,
+      "events": 0,
+      "pct_of_events": 0.0
+    }
+  ],
+  "dropped_single_county": {
+    "episodes": 23485,
+    "events": 31745,
+    "pct_of_events": 12.2
+  },
+  "multi_county_by_income_spread": [
+    {
+      "band": "all counties in one quartile",
+      "episodes": 7255,
+      "events": 31607,
+      "pct_of_events": 12.14
+    },
+    {
+      "band": "spans 2 quartiles",
+      "episodes": 12029,
+      "events": 66827,
+      "pct_of_events": 25.68
+    },
+    {
+      "band": "spans 3",
+      "episodes": 5923,
+      "events": 73303,
+      "pct_of_events": 28.16
+    },
+    {
+      "band": "spans all 4",
+      "episodes": 2218,
+      "events": 56786,
+      "pct_of_events": 21.82
+    }
+  ],
+  "identifying_set": {
+    "episodes": 20170,
+    "events": 196916,
+    "pct_of_headline_events": 75.66,
+    "pct_of_episodes": 39.62,
+    "median_counties_per_episode": 4.0,
+    "median_income_range": 19533.0,
+    "p90_income_range": 45959.0
+  },
+  "q1_vs_q4_episodes": {
+    "episodes": 4261,
+    "events": 76717,
+    "pct_of_headline_events": 29.48
+  },
+  "concentration": {
+    "top_1_episodes_pct_of_identifying_events": 0.24,
+    "top_10_episodes_pct_of_identifying_events": 1.43,
+    "top_100_episodes_pct_of_identifying_events": 7.26,
+    "top_1000_episodes_pct_of_identifying_events": 28.35,
+    "episodes_to_reach_50pct": 3050,
+    "episodes_to_reach_90pct": 13127,
+    "gini_of_episode_sizes": 0.5108
+  },
+  "within_episode_income_variation": {
+    "events_in_identifying_set": 196916,
+    "sd_income_overall": 17248.0,
+    "sd_income_within_episode": 10809.0,
+    "share_of_variance_surviving_fixed_effects": 0.3927
+  }
+}
