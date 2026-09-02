@@ -265,10 +265,20 @@ def main() -> int:
 
     con = duckdb.connect(str(DB))
 
-    # County customer counts, needed for the relative threshold.
-    cov = pd.read_parquet(INTERIM / "county_covariates.parquet")[
-        ["fips", "eaglei_customers"]
-    ]
+    # County customer counts, needed for the relative threshold. Taken from the
+    # repaired denominator rather than MCC as shipped: MCC lists Durham County,
+    # North Carolina with 6,008 customers against a population of 336,892, and
+    # a relative threshold built on that would never trigger there.
+    denom_path = INTERIM / "county_denominator.parquet"
+    if denom_path.exists():
+        cov = pd.read_parquet(denom_path)[["fips", "customers"]].rename(
+            columns={"customers": "eaglei_customers"}
+        )
+    else:
+        raise SystemExit(
+            "run ingest/denominator.py first -- MCC.csv alone is not a safe "
+            "denominator for 83 counties covering 8.0 million people"
+        )
     con.execute("DROP TABLE IF EXISTS county_customers")
     con.execute("CREATE TABLE county_customers AS SELECT * FROM cov")
 

@@ -120,8 +120,42 @@ A first guess that the problem was Virginia's independent cities was **wrong**:
 as a class they are fine (0.462 customers per person, versus 0.449 for Virginia
 counties).
 
-**Design consequence.** Any relative threshold or per-capita normalisation must
-use a denominator validated against the 0.51 anchor, not MCC as shipped.
+Counting both tails of the plausible band (0.15–1.20 customers per resident),
+**83 counties covering 7,957,678 people** have a denominator that cannot be
+divided by.
+
+### The repair, and its limits
+
+`ingest/denominator.py`
+
+EIA-861 knows how many customers each utility has but not where they live.
+The service territory file knows which counties each utility serves but not how
+many customers are in each. Neither answers the question alone. Allocating each
+utility's customers across its counties in proportion to population, then
+summing per county, matches **11,393 of 11,740 (97.0%)** territory rows and
+yields 139,997,475 allocated customers.
+
+Checked rather than asserted, against MCC on the 3,024 counties where MCC is
+credible:
+
+| | |
+|---|---|
+| Median customers per resident, allocated | 0.482 (MCC: 0.508) |
+| Spearman ρ | **0.921** |
+| Pearson r on log₁₀ | 0.927 |
+| Median ratio allocated ÷ MCC | 0.956 |
+| **Agreement within ±25%** | **43.8%** (p10 0.45, p90 1.70) |
+
+So the allocation is right on average and right in rank, and **individually
+noisy** — a single county's allocated count can be half or 1.7× the shipped
+one. That is exactly why it is used as a repair and not as a replacement:
+MCC where MCC is credible (3,037 counties), allocation where it is not (92),
+population scaled at the 0.510 anchor as a last resort (15). The rule that
+produced each county's denominator is recorded alongside it, so any result can
+be traced back to it.
+
+**Design consequence.** Any relative threshold or per-capita normalisation uses
+this repaired denominator, never MCC as shipped.
 
 ---
 
