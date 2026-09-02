@@ -9,3 +9,8 @@ data/raw/
 data/interim/
 data/*.duckdb
 data/*.duckdb.wal
+
+# Credentials never belong here. The CDS token lives in ~/.cdsapirc, outside
+# the repo, but belt and braces.
+.cdsapirc
+*.cdsapirc

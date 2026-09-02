@@ -112,6 +112,33 @@ collector was dark.
 | USDA ERS RUCC | CSV | Rurality |
 | NOAA Storm Events | free text + points | Exposure (M2) |
 
+## Attribution and licences
+
+Every input is public data, published for research use. None of it contains
+personal information: the finest granularity anywhere in this project is a
+county-level count or a utility's own federal filing.
+
+- **EAGLE-I** — Brelsford, C. *et al.*, *A dataset of recorded electricity
+  outages by United States county 2014–2022*, **Scientific Data** 11, 262
+  (2024). Data: [10.6084/m9.figshare.24237376](https://doi.org/10.6084/m9.figshare.24237376),
+  Oak Ridge National Laboratory. Redistributed here only as derived
+  aggregates; `ingest/eaglei_manifest.json` records the exact file ids and
+  md5s so the raw archive can be re-fetched from the publisher.
+- **ERA5** — Generated using Copernicus Climate Change Service information,
+  2026. Neither the European Commission nor ECMWF is responsible for any use
+  of this data. Licence: CC-BY.
+- **EIA-861**, **NOAA Storm Events**, **NWS zone–county correlation**,
+  **Census SAIPE / PEP / cartographic boundaries**, **USDA ERS RUCC** — US
+  federal government public data.
+
+Raw archives are not committed to this repository. `data/` is git-ignored and
+every source is re-fetchable from the scripts in `ingest/`, so the pipeline
+reproduces without re-hosting anyone's files.
+
+**If you run this yourself**, `ingest/era5.py` needs a free Copernicus CDS
+account and the ERA5 licence accepted on the dataset page. The credential lives
+in `~/.cdsapirc`, outside this repository. Do not commit it.
+
 ## Pipeline
 
 ```bash
