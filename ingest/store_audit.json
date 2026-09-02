@@ -1,0 +1,80 @@
+{
+  "built_at": "2026-09-02T15:14:36Z",
+  "per_year": {
+    "2016": {
+      "rows": 13306024,
+      "counties": 2405,
+      "first_ts": "2016-01-01 00:00:00",
+      "last_ts": "2016-12-31 00:00:00",
+      "null_customers_out": 0,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 467041,
+      "load_seconds": 40.7
+    },
+    "2017": {
+      "rows": 15078364,
+      "counties": 2887,
+      "first_ts": "2017-01-01 00:00:00",
+      "last_ts": "2017-12-31 00:00:00",
+      "null_customers_out": 162648,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 1777800,
+      "load_seconds": 42.5
+    }
+  },
+  "store": {
+    "observations": 43013005,
+    "distinct_counties": 2889,
+    "distinct_ticks": 109683,
+    "first_ts": "2014-11-01 04:00:00",
+    "last_ts": "2017-12-31 00:00:00"
+  },
+  "checks": {
+    "tick_gap_minutes_top10": [
+      {
+        "gap_minutes": 15,
+        "n": 109277
+      },
+      {
+        "gap_minutes": 30,
+        "n": 325
+      },
+      {
+        "gap_minutes": 45,
+        "n": 30
+      },
+      {
+        "gap_minutes": 75,
+        "n": 12
+      },
+      {
+        "gap_minutes": 90,
+        "n": 9
+      },
+      {
+        "gap_minutes": 105,
+        "n": 6
+      },
+      {
+        "gap_minutes": 60,
+        "n": 5
+      },
+      {
+        "gap_minutes": 1440,
+        "n": 3
+      },
+      {
+        "gap_minutes": 180,
+        "n": 1
+      },
+      {
+        "gap_minutes": 255,
+        "n": 1
+      }
+    ],
+    "tick_grid_is_15min": true,
+    "duplicate_fips_ts_pairs": 0,
+    "fips_not_5_digits": 0,
+    "fips_with_multiple_names": 0
+  }
+}

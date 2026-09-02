@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Raw archive is 11.6 GB and publicly downloadable; ingest/eaglei_manifest.json
+# records the exact Figshare file ids and md5s used, so it is reproducible
+# without being committed.
+data/raw/
+data/interim/
+data/*.duckdb
+data/*.duckdb.wal

@@ -1,0 +1,70 @@
+{
+  "built_at": "2026-09-02T15:11:27Z",
+  "gazetteer": {
+    "keys": 3179,
+    "name_collisions_resolved": 6
+  },
+  "mcc": {
+    "rows": 3234,
+    "dropped_non_numeric_fips": 1,
+    "dropped_examples": [
+      "Grand Total"
+    ]
+  },
+  "counties": {
+    "n": 3144,
+    "with_income": 3143,
+    "with_rucc": 3144,
+    "with_eaglei_customer_count": 3120
+  },
+  "eia_county_resolution": {
+    "2023": {
+      "rows": 11782,
+      "resolved": 11746,
+      "unresolved": 36,
+      "resolved_pct": 99.694,
+      "unresolved_examples": [
+        "AK / Prince of Wales Ketchikan",
+        "AK / Skagway Hoonah Angoon",
+        "AK / Valdez Cordova",
+        "CT / New London",
+        "AK / Wrangell Petersburg",
+        "CT / Fairfield",
+        "CT / Hartford",
+        "CT / Litchfield",
+        "CT / Middlesex",
+        "CT / New Haven",
+        "CT / Tolland",
+        "CT / Windham",
+        "AK / Not Applicable"
+      ]
+    }
+  },
+  "ownership_join": {
+    "territory_county_rows": 11746,
+    "with_ownership": 11746,
+    "matched_pct": 100.0
+  },
+  "ownership_mix": {
+    "county_years": 3122,
+    "counties": 3122
+  },
+  "ownership_source": {
+    "utilities_with_ownership": 3419,
+    "classes": {
+      "Municipal": 1827,
+      "Cooperative": 861,
+      "Retail Power Marketer": 260,
+      "Investor Owned": 177,
+      "Political Subdivision": 138,
+      "Wholesale Power Marketer": 35,
+      "Community Choice Aggregator": 26,
+      "Transmission": 25,
+      "State": 23,
+      "Municipal Mktg Authority": 14,
+      "Behind the Meter": 13,
+      "Federal": 10,
+      "Nonutility DSM Administrator": 10
+    }
+  }
+}

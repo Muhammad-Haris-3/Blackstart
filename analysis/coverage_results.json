@@ -1,0 +1,345 @@
+{
+  "run_at": "2026-09-02T15:17:23Z",
+  "archive_loaded": {
+    "first_year": 2014,
+    "last_year": 2017,
+    "n_years": 4,
+    "note": "Coverage figures below describe only the years loaded. A county absent here may appear in a year not yet ingested."
+  },
+  "universe": {
+    "counties_in_census_universe": 3144,
+    "counties_ever_observed": 2880,
+    "counties_never_observed": 264,
+    "pct_never_observed": 8.4,
+    "population_never_observed": 8305951,
+    "pct_us_population_never_observed": 2.48,
+    "eaglei_customers_never_observed": 2418158,
+    "states_with_most_missing": {
+      "Nebraska": 42,
+      "Montana": 35,
+      "South Dakota": 31,
+      "Tennessee": 23,
+      "Alaska": 23,
+      "Kansas": 18,
+      "Minnesota": 14,
+      "North Dakota": 14,
+      "Connecticut": 9,
+      "California": 8
+    }
+  },
+  "observed_vs_missing": {
+    "median_household_income": {
+      "observed_median": 60807.0,
+      "never_observed_median": 61013.0,
+      "observed_n": 2880,
+      "never_observed_n": 263,
+      "mannwhitney_u": 368669.5,
+      "p_value": 0.47558994341549254
+    },
+    "poverty_rate": {
+      "observed_median": 13.7,
+      "never_observed_median": 12.8,
+      "observed_n": 2880,
+      "never_observed_n": 263,
+      "mannwhitney_u": 408944.5,
+      "p_value": 0.031909621172951375
+    },
+    "rural_urban_continuum_code": {
+      "observed_median": 6.0,
+      "never_observed_median": 9.0,
+      "observed_n": 2880,
+      "never_observed_n": 264,
+      "mannwhitney_u": 191413.5,
+      "p_value": 1.651488320042976e-41
+    },
+    "population": {
+      "observed_median": 28355.5,
+      "never_observed_median": 7254.0,
+      "observed_n": 2880,
+      "never_observed_n": 264,
+      "mannwhitney_u": 574889.5,
+      "p_value": 2.7423514087184733e-43
+    },
+    "non_iou_share_of_utilities": {
+      "observed_median": 0.667,
+      "never_observed_median": 1.0,
+      "observed_n": 2874,
+      "never_observed_n": 248,
+      "mannwhitney_u": 132939.0,
+      "p_value": 1.1369230286498466e-61
+    },
+    "cooperative_share_of_utilities": {
+      "observed_median": 0.5,
+      "never_observed_median": 0.5,
+      "observed_n": 2874,
+      "never_observed_n": 248,
+      "mannwhitney_u": 331522.0,
+      "p_value": 0.06471367036472374
+    }
+  },
+  "mechanism_model": {
+    "fitted": true,
+    "n": 3121,
+    "observed_rate": 0.9209,
+    "pseudo_r2": 0.2886,
+    "terms": {
+      "const": {
+        "coef": 5.2208,
+        "odds_ratio": 185.0837,
+        "ci_low_or": 18.0643,
+        "ci_high_or": 1896.3332,
+        "p_value": 1.0946430299091514e-05
+      },
+      "log_pop": {
+        "coef": 1.0489,
+        "odds_ratio": 2.8544,
+        "ci_low_or": 1.9762,
+        "ci_high_or": 4.123,
+        "p_value": 2.26127686397901e-08
+      },
+      "income_k": {
+        "coef": -0.0222,
+        "odds_ratio": 0.9781,
+        "ci_low_or": 0.967,
+        "ci_high_or": 0.9893,
+        "p_value": 0.00014256365838077168
+      },
+      "rucc": {
+        "coef": -0.1857,
+        "odds_ratio": 0.8305,
+        "ci_low_or": 0.7586,
+        "ci_high_or": 0.9092,
+        "p_value": 5.8049104517646016e-05
+      },
+      "noniou_share_of_utilities": {
+        "coef": -5.9449,
+        "odds_ratio": 0.0026,
+        "ci_low_or": 0.001,
+        "ci_high_or": 0.0067,
+        "p_value": 2.5199427070229517e-35
+      }
+    }
+  },
+  "publisher_coverage": {
+    "years_published": [
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022"
+    ],
+    "latest_year": "2022",
+    "national_best_case_coverage_pct": 92.25,
+    "national_worst_case_coverage_pct": 89.01,
+    "customers_invisible_best_case": 12295462,
+    "customers_invisible_worst_case": 17430891,
+    "worst_states": [
+      {
+        "state": "AS",
+        "max_pct_covered": 0.0,
+        "total_customers": 12216,
+        "max_covered": 0
+      },
+      {
+        "state": "GU",
+        "max_pct_covered": 0.0,
+        "total_customers": 51938,
+        "max_covered": 0
+      },
+      {
+        "state": "MP",
+        "max_pct_covered": 0.0,
+        "total_customers": 15541,
+        "max_covered": 0
+      },
+      {
+        "state": "NE",
+        "max_pct_covered": 0.48,
+        "total_customers": 1034499,
+        "max_covered": 496518
+      },
+      {
+        "state": "KS",
+        "max_pct_covered": 0.59,
+        "total_customers": 1980177,
+        "max_covered": 1171642
+      },
+      {
+        "state": "ND",
+        "max_pct_covered": 0.66,
+        "total_customers": 463692,
+        "max_covered": 307185
+      },
+      {
+        "state": "AK",
+        "max_pct_covered": 0.71,
+        "total_customers": 364614,
+        "max_covered": 258830
+      },
+      {
+        "state": "WY",
+        "max_pct_covered": 0.71,
+        "total_customers": 329909,
+        "max_covered": 232954
+      },
+      {
+        "state": "TN",
+        "max_pct_covered": 0.75,
+        "total_customers": 3433064,
+        "max_covered": 2578021
+      },
+      {
+        "state": "MT",
+        "max_pct_covered": 0.76,
+        "total_customers": 634592,
+        "max_covered": 484486
+      }
+    ],
+    "granularity": "state x year",
+    "county_level_published": false,
+    "years_of_archive_without_published_coverage": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2023,
+      2024,
+      2025
+    ],
+    "corr_published_coverage_vs_noniou_share": {
+      "n_states": 50,
+      "pearson_r": -0.6851,
+      "pearson_p": 4.077699954389539e-08,
+      "spearman_rho": -0.7852,
+      "spearman_p": 1.4741631721635262e-11
+    },
+    "corr_published_coverage_vs_coop_share": {
+      "n_states": 50,
+      "pearson_r": -0.3562,
+      "pearson_p": 0.011129421655591824,
+      "spearman_rho": -0.5144,
+      "spearman_p": 0.00013249234538900557
+    }
+  },
+  "collection_gaps": {
+    "expected_ticks_on_15min_grid": 110961,
+    "ticks_present": 109683,
+    "ticks_absent": 1278,
+    "pct_of_timeline_unobserved": 1.152,
+    "n_gaps": 405,
+    "longest_gaps": [
+      {
+        "start": "2015-01-06 22:45:00",
+        "end": "2015-01-07 23:15:00",
+        "minutes": 1470,
+        "hours": 24.5
+      },
+      {
+        "start": "2016-12-31 00:00:00",
+        "end": "2017-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
+        "start": "2014-12-31 00:00:00",
+        "end": "2015-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
+        "start": "2015-12-31 00:00:00",
+        "end": "2016-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
+        "start": "2016-03-12 01:45:00",
+        "end": "2016-03-12 19:15:00",
+        "minutes": 1050,
+        "hours": 17.5
+      },
+      {
+        "start": "2017-04-01 18:00:00",
+        "end": "2017-04-02 11:00:00",
+        "minutes": 1020,
+        "hours": 17.0
+      },
+      {
+        "start": "2017-07-06 22:30:00",
+        "end": "2017-07-07 11:30:00",
+        "minutes": 780,
+        "hours": 13.0
+      },
+      {
+        "start": "2017-04-22 11:00:00",
+        "end": "2017-04-22 18:00:00",
+        "minutes": 420,
+        "hours": 7.0
+      },
+      {
+        "start": "2016-08-12 14:15:00",
+        "end": "2016-08-12 20:45:00",
+        "minutes": 390,
+        "hours": 6.5
+      },
+      {
+        "start": "2016-11-06 11:45:00",
+        "end": "2016-11-06 17:15:00",
+        "minutes": 330,
+        "hours": 5.5
+      }
+    ],
+    "thinnest_ticks": [
+      {
+        "ts": "2015-06-18 18:30:00",
+        "counties_reporting": 1,
+        "customers_out_national": 30
+      },
+      {
+        "ts": "2015-07-01 19:15:00",
+        "counties_reporting": 1,
+        "customers_out_national": 692
+      },
+      {
+        "ts": "2015-06-12 15:00:00",
+        "counties_reporting": 1,
+        "customers_out_national": 6
+      },
+      {
+        "ts": "2015-06-30 16:45:00",
+        "counties_reporting": 1,
+        "customers_out_national": 1
+      },
+      {
+        "ts": "2015-05-21 18:30:00",
+        "counties_reporting": 1,
+        "customers_out_national": 1
+      },
+      {
+        "ts": "2015-01-06 17:45:00",
+        "counties_reporting": 1,
+        "customers_out_national": 3
+      },
+      {
+        "ts": "2016-08-12 13:30:00",
+        "counties_reporting": 1,
+        "customers_out_national": 4
+      },
+      {
+        "ts": "2015-06-29 09:45:00",
+        "counties_reporting": 1,
+        "customers_out_national": 18
+      },
+      {
+        "ts": "2014-11-04 17:45:00",
+        "counties_reporting": 1,
+        "customers_out_national": 1
+      },
+      {
+        "ts": "2015-11-18 15:00:00",
+        "counties_reporting": 1,
+        "customers_out_national": 3
+      }
+    ]
+  }
+}
