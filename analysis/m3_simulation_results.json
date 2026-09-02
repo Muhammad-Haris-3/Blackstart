@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-09-02T20:48:08Z",
+  "run_at": "2026-09-02T21:24:53Z",
   "reps": 40,
   "episodes_per_rep": 400,
   "events_per_rep": 1614,
@@ -20,28 +20,25 @@
   },
   "stratified_cox_gridded": {
     "n_reps": 40,
-    "mean": 0.8263,
+    "mean": 0.8245,
     "target": 0.85,
-    "bias": -0.0237,
-    "bias_pct": -2.78,
-    "sd": 0.0784
+    "bias": -0.0255,
+    "bias_pct": -3.0,
+    "sd": 0.0775
   },
   "unstratified_cox_gridded": {
     "n_reps": 40,
-    "mean": 0.8517,
+    "mean": 0.4627,
     "target": 0.85,
-    "bias": 0.0017,
-    "bias_pct": 0.2,
-    "sd": 0.0613
+    "bias": -0.3873,
+    "bias_pct": -45.57,
+    "sd": 0.0299
   },
-  "fine_gray_gridded": {
-    "n_reps": 40,
-    "mean": 0.9177,
-    "target": 0.85,
-    "bias": 0.0677,
-    "bias_pct": 7.96,
-    "sd": 0.0574
+  "fine_gray_gridded_different_estimand": {
+    "mean_subdistribution_hr": 0.6372,
+    "sd": 0.034,
+    "note": "sHR is a different estimand from the planted cause-specific HR of 0.85; the gap is expected, not bias."
   },
   "ci_coverage_continuous": 0.875,
-  "ci_coverage_gridded": 0.9
+  "ci_coverage_gridded": 0.925
 }
