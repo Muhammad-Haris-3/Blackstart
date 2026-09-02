@@ -1,9 +1,9 @@
 {
-  "run_at": "2026-09-02T15:17:23Z",
+  "run_at": "2026-09-02T16:48:31Z",
   "archive_loaded": {
     "first_year": 2014,
-    "last_year": 2017,
-    "n_years": 4,
+    "last_year": 2022,
+    "n_years": 9,
     "note": "Coverage figures below describe only the years loaded. A county absent here may appear in a year not yet ingested."
   },
   "universe": {
@@ -235,6 +235,12 @@
         "hours": 24.5
       },
       {
+        "start": "2015-12-31 00:00:00",
+        "end": "2016-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
         "start": "2016-12-31 00:00:00",
         "end": "2017-01-01 00:00:00",
         "minutes": 1440,
@@ -243,12 +249,6 @@
       {
         "start": "2014-12-31 00:00:00",
         "end": "2015-01-01 00:00:00",
-        "minutes": 1440,
-        "hours": 24.0
-      },
-      {
-        "start": "2015-12-31 00:00:00",
-        "end": "2016-01-01 00:00:00",
         "minutes": 1440,
         "hours": 24.0
       },

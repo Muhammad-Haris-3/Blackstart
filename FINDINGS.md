@@ -214,14 +214,38 @@ silently, so M2 can test whether any result depends on the choice.
 `ingest/covariates.py`
 
 - **Connecticut abolished its counties.** Census PEP 2023 uses nine planning
-  regions (09110–09190); EAGLE-I 2014 uses the eight old counties
-  (09001–09015); EIA-861 2023 still files under the old county *names*. SAIPE
-  switches vintage between 2019 and 2022. A naive FIPS join drops 3.6 million
-  people without raising an error.
+  regions (09110–09190); EIA-861 2023 still files under the old county *names*;
+  SAIPE switches vintage between 2019 and 2022. A naive FIPS join drops 3.6
+  million people without raising an error.
 - **Alaska keeps re-cutting its census areas.** EIA-861 2023 still reports
   service territory for `Valdez Cordova`, `Wrangell Petersburg`,
   `Prince of Wales Ketchikan` and `Skagway Hoonah Angoon`. One row names the
-  county `Not Applicable`.
+  county `Not Applicable`. EAGLE-I reports `02261 Valdez-Cordova` through 2020
+  and `02063 Chugach` by 2025 — the split took effect in 2019 and the archive
+  followed it years later.
+
+### EAGLE-I changes Connecticut's geography in the middle of 2025, and overlaps
+
+Scanned directly from the raw files. EAGLE-I uses the eight old Connecticut
+counties from 2014 through **2025-06-02**, and the nine planning regions from
+**2025-05-29** onward. Those dates overlap.
+
+| Date | Old-county rows | New-region rows | Old customer-ticks | New customer-ticks |
+|---|---:|---:|---:|---:|
+| 2025-05-28 | 326 | 0 | 6,951 | 0 |
+| **2025-05-29** | **313** | **166** | **23,230** | **25,095** |
+| 2025-05-30 | 0 | 467 | 0 | 26,192 |
+| 2025-05-31 | 30 | 663 | 1,165 | 52,358 |
+| 2025-06-02 | 5 | 395 | 5 | 6,747 |
+
+On **2025-05-29 both geographies are fully live at once**, so summing
+Connecticut that day counts most of its outages twice, with a small tail of
+stragglers through 2 June. Nationally the distortion is minor; for anything
+about Connecticut it is not.
+
+The operational consequence is larger than the double count: the crosswalk
+cannot be applied per *year*, because a single archive year contains two
+incompatible geographies. It has to be applied per *timestamp*.
 
 EIA county-name resolution currently stands at **11,746 of 11,782 rows
 (99.69%)**. All 36 failures are one of those two classes. They are being
@@ -372,7 +396,34 @@ event days were removed).
 
 ---
 
-## 12. The storm panel
+## 12. One archive, three schemas
+
+`ingest/build_store.py`
+
+The twelve annual CSVs do not share a header.
+
+| Years | Columns |
+|---|---|
+| 2014–2022, 2025 | `fips_code, county, state, customers_out, run_start_time` |
+| **2023** | `fips_code, county, state, `**`sum`**`, run_start_time` |
+| **2024** | `... customers_out, run_start_time, `**`total_customers`** |
+
+2023 renames the outage column to `sum`. 2024 adds a per-county customer total
+that no other year carries.
+
+This was found the way it should be found — the typed reader **crashed** on
+2023 rather than continuing. A more forgiving reader (`pd.read_csv` followed by
+column selection) would have produced a year of nulls and carried on, and an
+entire year of the panel would have quietly gone missing. The loader now reads
+each file's header and adapts.
+
+The 2024 `total_customers` column is a second opinion on the denominator that
+MCC.csv gets wrong for 83 counties (§4), from the publisher, at row level and
+contemporaneous rather than a 2022 snapshot. It is worth checking MCC against.
+
+---
+
+## 13. The storm panel
 
 `ingest/storms.py`
 

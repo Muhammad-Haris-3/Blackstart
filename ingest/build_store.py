@@ -50,32 +50,61 @@ def connect(read_only: bool = False) -> duckdb.DuckDBPyConnection:
     return con
 
 
+def read_header(path: Path) -> list[str]:
+    with path.open("r", encoding="utf-8-sig") as fh:
+        return [c.strip() for c in fh.readline().rstrip("\n").split(",")]
+
+
 def load_year(con: duckdb.DuckDBPyConnection, year: int, path: Path) -> dict:
     """Load one CSV into the observations table, replacing that year.
 
-    fips_code is read as text. It is a zero-padded 5-digit code and reading it
-    as an integer silently destroys every Alabama, Alaska, Arizona, Arkansas,
-    California, Colorado, Connecticut and Delaware county code, which is the
-    single most common way this dataset is corrupted.
+    The archive does not use one schema. Across twelve years there are three:
+
+        2014-2022, 2025   fips_code, county, state, customers_out, run_start_time
+        2023              fips_code, county, state, **sum**,       run_start_time
+        2024              ... customers_out, run_start_time, **total_customers**
+
+    2023 renames the outage column to `sum`; 2024 adds a per-county customer
+    total that no other year carries. Reading the header and adapting is the
+    only safe option -- a hardcoded column list either crashes on 2023 (which
+    is what happened here first) or, with a more forgiving reader, silently
+    produces a year of nulls.
+
+    fips_code is read as text. It is a zero-padded 5-digit code, and reading it
+    as an integer silently destroys every county in Alabama through Delaware,
+    which is the single most common way this dataset is corrupted.
     """
+    header = read_header(path)
+    outage_col = next((c for c in ("customers_out", "sum") if c in header), None)
+    if outage_col is None:
+        raise ValueError(f"{path.name}: no outage column in {header}")
+    has_total = "total_customers" in header
+
+    types = {
+        "fips_code": "VARCHAR",
+        "county": "VARCHAR",
+        "state": "VARCHAR",
+        outage_col: "BIGINT",
+        "run_start_time": "TIMESTAMP",
+    }
+    if has_total:
+        types["total_customers"] = "BIGINT"
+
+    total_expr = "CAST(total_customers AS INTEGER)" if has_total else "CAST(NULL AS INTEGER)"
+
     con.execute("DELETE FROM outage_obs WHERE year = ?", [year])
     con.execute(
-        """
+        f"""
         INSERT INTO outage_obs
         SELECT
             lpad(CAST(fips_code AS VARCHAR), 5, '0')       AS fips,
             CAST(county AS VARCHAR)                        AS county_name,
             CAST(state AS VARCHAR)                         AS state_name,
-            CAST(customers_out AS INTEGER)                 AS customers_out,
+            CAST("{outage_col}" AS INTEGER)                AS customers_out,
             CAST(run_start_time AS TIMESTAMP)              AS ts,
-            ?                                              AS year
-        FROM read_csv(?, header = true, types = {
-            'fips_code': 'VARCHAR',
-            'county': 'VARCHAR',
-            'state': 'VARCHAR',
-            'customers_out': 'BIGINT',
-            'run_start_time': 'TIMESTAMP'
-        })
+            ?                                              AS year,
+            {total_expr}                                   AS total_customers
+        FROM read_csv(?, header = true, types = {types!r})
         """,
         [year, str(path)],
     )
@@ -109,7 +138,8 @@ def create_schema(con: duckdb.DuckDBPyConnection) -> None:
             state_name    VARCHAR,
             customers_out INTEGER,
             ts            TIMESTAMP,
-            year          SMALLINT
+            year          SMALLINT,
+            total_customers INTEGER
         )
         """
     )
@@ -236,6 +266,17 @@ def schema_checks(con: duckdb.DuckDBPyConnection) -> dict:
 
     # 4. Counties whose name changes across the archive: a sign of FIPS reuse
     #    or of a county being renamed mid-panel (Connecticut, 2022).
+    # 2024 is the only year that ships a per-county customer total alongside
+    # the outage count. It is a second opinion on the denominator that MCC.csv
+    # gets wrong for 83 counties, so it is checked rather than ignored.
+    checks["years_with_total_customers"] = [
+        int(r[0])
+        for r in con.execute(
+            "SELECT DISTINCT year FROM outage_obs WHERE total_customers IS NOT NULL "
+            "ORDER BY year"
+        ).fetchall()
+    ]
+
     checks["fips_with_multiple_names"] = int(
         con.execute(
             """

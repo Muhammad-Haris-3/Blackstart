@@ -1,0 +1,114 @@
+{
+  "article_id": 24237376,
+  "article_version": 4,
+  "doi": "10.6084/m9.figshare.24237376.v4",
+  "title": "The Environment for Analysis of Geo-Located Energy Information\u2019s Recorded Electricity Outages 2014-2025",
+  "retrieved_at": "2026-09-02T16:35:30Z",
+  "files": {
+    "DQI.csv": {
+      "figshare_file_id": 42547705,
+      "size_bytes": 4338,
+      "md5": "fca42544e0c3ee4a191985d1c6c19bc4",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547705"
+    },
+    "MCC.csv": {
+      "figshare_file_id": 42547708,
+      "size_bytes": 40584,
+      "md5": "7e30d47d44cae46b3342cdabf7c84b7f",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547708"
+    },
+    "coverage_history.csv": {
+      "figshare_file_id": 42547714,
+      "size_bytes": 11965,
+      "md5": "33ef0c8549a95bcc1ef52b61c2463271",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547714"
+    },
+    "eaglei_outages_2014.csv": {
+      "figshare_file_id": 42547717,
+      "size_bytes": 78056250,
+      "md5": "c7bfcf4b7fd26292f8d8801a26e8c52f",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547717"
+    },
+    "eaglei_outages_2015.csv": {
+      "figshare_file_id": 42547822,
+      "size_bytes": 598963737,
+      "md5": "774d837e6a0d4f20aab5c82448538d37",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547822"
+    },
+    "eaglei_outages_2016.csv": {
+      "figshare_file_id": 42547825,
+      "size_bytes": 619779314,
+      "md5": "8e4e85e81db474a708278aabef1198ec",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547825"
+    },
+    "eaglei_outages_2017.csv": {
+      "figshare_file_id": 42547828,
+      "size_bytes": 698796929,
+      "md5": "4faaeeb3b3e8e2d13d0e9238617ce3ce",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547828"
+    },
+    "eaglei_outages_2018.csv": {
+      "figshare_file_id": 42547879,
+      "size_bytes": 999210542,
+      "md5": "726543e4a392e220108b035ba4c52e43",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547879"
+    },
+    "eaglei_outages_2019.csv": {
+      "figshare_file_id": 42547885,
+      "size_bytes": 1102778792,
+      "md5": "0ff77af0106486eb7bdc6c5051bd916a",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547885"
+    },
+    "eaglei_outages_2020.csv": {
+      "figshare_file_id": 42547894,
+      "size_bytes": 1170699724,
+      "md5": "3b1e76e7ff0445da2b9a2fe4819c0e88",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547894"
+    },
+    "eaglei_outages_2021.csv": {
+      "figshare_file_id": 42547891,
+      "size_bytes": 1141058232,
+      "md5": "b5a5912be793ca22dddcc73ca2c3379d",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547891"
+    },
+    "eaglei_outages_2022.csv": {
+      "figshare_file_id": 42547897,
+      "size_bytes": 1187596176,
+      "md5": "0cd04f23ac90ec4ec20ce3a63dcfa25a",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/42547897"
+    },
+    "eaglei_outages_2023.csv": {
+      "figshare_file_id": 44574907,
+      "size_bytes": 1199752423,
+      "md5": "4ef3f9290884b4151a43333d28f67369",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/44574907"
+    },
+    "eaglei_outages_2024.csv": {
+      "figshare_file_id": 53581661,
+      "size_bytes": 1444846424,
+      "md5": "13183facf56c196c061a238303c87973",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/53581661"
+    },
+    "eaglei_outages_2025.csv": {
+      "figshare_file_id": 62164877,
+      "size_bytes": 1402347695,
+      "md5": "cd2feb1282a42fb048cb6885398bc1cc",
+      "md5_verified": true,
+      "download_url": "https://ndownloader.figshare.com/files/62164877"
+    }
+  }
+}
