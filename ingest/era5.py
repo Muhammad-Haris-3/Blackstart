@@ -148,6 +148,38 @@ def build_overlay(counties, area_key: str):
     return ov[["fips", "lat", "lon", "weight"]].reset_index(drop=True)
 
 
+def fetch_year(client, area_key: str, year: int, variable: str,
+               statistic: str) -> Path:
+    """One request per year rather than per month.
+
+    The daily-statistics product is small enough that a whole year of one
+    variable over CONUS is tens of megabytes. Requesting it monthly would mean
+    396 separate jobs for the full panel, and on a free CDS account the binding
+    cost is queue position, not bytes. Twelve months in one request is one
+    queue wait instead of twelve.
+    """
+    RAW.mkdir(parents=True, exist_ok=True)
+    tag = f"{area_key}_{year}_{statistic}_{variable[:24]}"
+    dest = RAW / f"{tag}.nc"
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    request = {
+        "product_type": "reanalysis",
+        "variable": [variable],
+        "year": str(year),
+        "month": [f"{m:02d}" for m in range(1, 13)],
+        "day": [f"{d:02d}" for d in range(1, 32)],
+        "daily_statistic": statistic,
+        "time_zone": "utc+00:00",
+        "frequency": "1_hourly",
+        "area": AREAS[area_key],
+    }
+    tmp = dest.with_suffix(".part")
+    client.retrieve(DATASET, request).download(str(tmp))
+    tmp.replace(dest)
+    return dest
+
+
 def fetch_month(client, area_key: str, year: int, month: int, variable: str,
                 statistic: str) -> Path:
     RAW.mkdir(parents=True, exist_ok=True)
@@ -208,6 +240,8 @@ def main() -> int:
     ap.add_argument("--years", nargs="*", type=int)
     ap.add_argument("--areas", nargs="*", default=["conus"])
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--gust-only", action="store_true",
+                    help="fetch only 10m wind gust, one request per year")
     args = ap.parse_args()
 
     INTERIM.mkdir(parents=True, exist_ok=True)
@@ -254,6 +288,27 @@ def main() -> int:
 
     client = cdsapi.Client()
     years = args.years or list(range(2015, 2026))
+
+    if args.gust_only:
+        # The validation path: one variable, one request per year, written to
+        # its own file so it cannot be mistaken for the full severity panel.
+        variable, statistic, column = FIELDS[0]
+        parts = []
+        for area in args.areas:
+            for year in years:
+                path = fetch_year(client, area, year, variable, statistic)
+                print(f"  aggregating {path.name} ...", flush=True)
+                parts.append(aggregate(path, weights[area], column))
+        if parts:
+            gust = pd.concat(parts, ignore_index=True)
+            gust = gust.groupby(["fips", "day"], as_index=False).max()
+            gust.to_parquet(INTERIM / "era5_gust_daily.parquet", index=False)
+            audit["gust_rows"] = int(len(gust))
+            audit["gust_counties"] = int(gust["fips"].nunique())
+            audit["gust_days"] = int(gust["day"].nunique())
+        AUDIT.write_text(json.dumps(audit, indent=2, default=str) + "\n")
+        print(json.dumps(audit, indent=2, default=str))
+        return 0
 
     frames = []
     for area in args.areas:
