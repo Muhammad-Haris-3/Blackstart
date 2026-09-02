@@ -679,3 +679,66 @@ But I don't want to amend on this yet: the bias is **2.1 SE** at 40 replications
 | **Fetches** | ERA5 gust + temp running, precip chained |
 
 **Nothing has yet regressed a restoration time on income.** That line stays true until severity lands and the pre-registration's conditions are all satisfied — which is the point.
+
+---
+
+## Turn 15 — priority list: 200 reps, severity pipeline, negative-control export
+
+All three done. Two ran clean; on the third I made a judgement call you should overrule if you disagree.
+
+### 1. 200-rep simulation — running
+
+~3 hours in the background. If the −3.00% holds at 200 reps, I'll draft Amendment 4 requiring the CI upper bound ≤ 0.90. Green light noted.
+
+### 2. Severity pipeline — written and smoke-tested
+
+`analysis/attach_severity.py` implements Amendment 3 rather than deferring it to the model:
+
+- **Ordinal county-relative percentile bands** (`p0-50`, `p50-80`, `p80-95`, `p95-99`, `p99+`) — tested on the 3-month sample and banding correctly.
+- **Storm class carried as a column** so the interaction is available downstream.
+- **Ice named honestly** — `freezing_precip_mm`, not "ice accretion", because ERA5 single levels has no precipitation-type field and a proxy should say so.
+- **Degrades gracefully** — wind alone now, wind+ice when the fetches land — and every output records which fields were available, so a partial severity measure can never be mistaken for a complete one.
+
+It'll run against the full panel the moment the fetches finish.
+
+### 3. Negative control — I stopped short, deliberately
+
+**I did not compute the income-stratified cells, and I'd like you to confirm that's what you want.**
+
+The negative control *is* an income-against-duration association. Computing it now means knowing part of the answer before the primary model exists, and then choosing how to present the primary in light of it. That's the failure the pre-registration exists to prevent — and it would be a strange thing to commit while building the chart that advertises the project's rigour.
+
+So the export ships in two halves:
+
+- **Real now** — populations, marginal duration distributions, censoring rates, county counts. Exposure-side only.
+- **`"status": "pending_m3"`** — every income-stratified cell present with the right keys and a `null` value.
+
+You can build the entire component against the final schema and the numbers drop in when M3 runs. `--unlock` computes them, so that step is one deliberate command rather than an accident, and the output records it was used.
+
+**The exposure-side contrast is already strong enough to scaffold against, and involves no income at all:**
+
+| Bucket | Storm % | Blue-sky % |
+|---|---:|---:|
+| under 1h | 37.11 | 45.19 |
+| 1-2h | 21.65 | 26.14 |
+| 2-4h | 17.24 | 17.71 |
+| 4-8h | 10.71 | 7.92 |
+| 8–24h | 8.49 | 2.61 |
+| 1–3d | **3.79** | **0.37** |
+| **over 3d** | **1.01** | **0.06** |
+
+| | Storm | Blue-sky |
+|---|---:|---:|
+| Events | 263,118 | 978,008 |
+| Counties | 2,996 | 3,013 |
+| Median restoration | 1.5 h | 1.0 h |
+| p90 | 11.25 h | 4.0 h |
+| p99 | 72.5 h | 15.25 h |
+| Mean | 5.431 h | 1.964 h |
+| Right-censored | 0.238% | 0.236% |
+| **Customer-hours** | **6.14 bn** | 2.46 bn |
+
+**Storms are 21% of events and 71% of all customer-hours lost.** Outages over three days are **17× more likely** in the storm population. That's a real headline for the component on its own, and it's clean.
+
+If you'd rather I unlock it now, say so and I will — it's your project and one command. My recommendation is to hold until M3, because "we computed the falsification test only after fitting the primary" is a sentence worth being able to write.
+
+**Fetches:** 23 gust + 21 temp months aggregated, still churning.

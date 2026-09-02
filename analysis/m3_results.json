@@ -1,0 +1,127 @@
+{
+  "run_at": "2026-09-02T21:52:08Z",
+  "mode": "synthetic",
+  "planted_hazard_ratio": 0.85,
+  "assembly": {
+    "rows": 1608,
+    "episodes": 400
+  },
+  "power": {
+    "events_in_assembled_frame": 1604,
+    "events_in_analytic_sample": 654,
+    "exposed_share": 0.4251,
+    "power_for_hr_0.90": 0.265,
+    "minimum_detectable_hr_at_80pct": 0.8012,
+    "computed_before_fitting": true,
+    "sample": {
+      "rows_before": 1608,
+      "rows_after": 654,
+      "rows_dropped_no_exposure_variation": 954,
+      "episodes_before": 400,
+      "episodes_after": 149,
+      "pct_rows_retained": 40.67
+    },
+    "note": "computed on the analytic sample after episodes without exposure variation are discarded; computing it on the assembled frame would overstate power and let an underpowered null be reported as a null"
+  },
+  "primary_stratified_cox": {
+    "fitted": true,
+    "n": 654,
+    "events": 654,
+    "episodes": 149,
+    "sample": {
+      "rows_before": 1608,
+      "rows_after": 654,
+      "rows_dropped_no_exposure_variation": 954,
+      "episodes_before": 400,
+      "episodes_after": 149,
+      "pct_rows_retained": 40.67
+    },
+    "weighted": true,
+    "hazard_ratio": 0.8147,
+    "ci_low": 0.6992,
+    "ci_high": 0.9494,
+    "p_value": 0.008641865054778423,
+    "log_likelihood": -734.0119776775829,
+    "concordance": 0.5298,
+    "terms": {
+      "is_q1": 0.8147,
+      "sev_ord": 1.0002,
+      "is_convective": 1.0895,
+      "sev_x_convective": 0.9952,
+      "log_pop": 1.05,
+      "rucc": 1.0168,
+      "noniou_share_of_utilities": 1.147,
+      "peak_frac_customers": 1.055
+    }
+  },
+  "unweighted_comparison": {
+    "fitted": true,
+    "n": 654,
+    "events": 654,
+    "episodes": 149,
+    "sample": {
+      "rows_before": 1608,
+      "rows_after": 654,
+      "rows_dropped_no_exposure_variation": 954,
+      "episodes_before": 400,
+      "episodes_after": 149,
+      "pct_rows_retained": 40.67
+    },
+    "weighted": false,
+    "hazard_ratio": 0.7975,
+    "ci_low": 0.6859,
+    "ci_high": 0.9274,
+    "p_value": 0.0032906202894218872,
+    "log_likelihood": -597.7314289865761,
+    "concordance": 0.5323,
+    "terms": {
+      "is_q1": 0.7975,
+      "sev_ord": 1.0069,
+      "is_convective": 1.1134,
+      "sev_x_convective": 0.9938,
+      "log_pop": 1.0625,
+      "rucc": 1.0152,
+      "noniou_share_of_utilities": 1.1603,
+      "peak_frac_customers": 1.0633
+    }
+  },
+  "proportional_hazards": {
+    "tested": true,
+    "p_value_income": 0.2265258162390686,
+    "violated_for_income": false,
+    "all_terms": {
+      "is_q1": 0.2265258162390686,
+      "log_pop": 0.6125183294063845,
+      "noniou_share_of_utilities": 0.6295451293791454,
+      "peak_frac_customers": 0.45663931555351667,
+      "rucc": 0.2672004026298346,
+      "sev_ord": 0.2187977894524903
+    }
+  },
+  "fine_gray": {
+    "fitted": true,
+    "subdistribution_hr": 0.6226,
+    "ci_low": 0.5617,
+    "ci_high": 0.69,
+    "note": "a subdistribution hazard ratio is a different estimand from the cause-specific one; the two are not comparable as though equal"
+  },
+  "e_value": {
+    "point": 1.756,
+    "ci_bound": 1.29,
+    "note": "the minimum risk ratio an unmeasured confounder would need with both exposure and outcome to explain the estimate away"
+  },
+  "decision": {
+    "verdict": "POSITIVE (point-estimate rule)",
+    "hazard_ratio": 0.8147,
+    "ci": [
+      0.6992,
+      0.9494
+    ],
+    "ci_excludes_1": true,
+    "meets_point_rule_hr_le_0.90": true,
+    "meets_amendment_4_rule_ci_upper_le_0.90": false,
+    "power_for_hr_0.90": 0.265,
+    "caveat": "robustness across the 27 segmentation sets, 3 join windows and both clock readings is required before any verdict stands"
+  },
+  "seconds": 87.3
+}
