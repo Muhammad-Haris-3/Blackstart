@@ -1,124 +1,206 @@
 {
-  "run_at": "2026-09-02T16:48:31Z",
+  "run_at": "2026-09-02T17:04:29Z",
   "archive_loaded": {
     "first_year": 2014,
-    "last_year": 2022,
-    "n_years": 9,
+    "last_year": 2025,
+    "n_years": 12,
     "note": "Coverage figures below describe only the years loaded. A county absent here may appear in a year not yet ingested."
   },
   "universe": {
     "counties_in_census_universe": 3144,
-    "counties_ever_observed": 2880,
-    "counties_never_observed": 264,
-    "pct_never_observed": 8.4,
-    "population_never_observed": 8305951,
-    "pct_us_population_never_observed": 2.48,
-    "eaglei_customers_never_observed": 2418158,
+    "counties_ever_observed": 3094,
+    "counties_never_observed": 50,
+    "pct_never_observed": 1.59,
+    "population_never_observed": 348001,
+    "pct_us_population_never_observed": 0.1,
+    "eaglei_customers_never_observed": 180010,
     "states_with_most_missing": {
-      "Nebraska": 42,
-      "Montana": 35,
-      "South Dakota": 31,
-      "Tennessee": 23,
-      "Alaska": 23,
-      "Kansas": 18,
-      "Minnesota": 14,
-      "North Dakota": 14,
-      "Connecticut": 9,
-      "California": 8
+      "Alaska": 22,
+      "Nebraska": 14,
+      "Tennessee": 5,
+      "Kansas": 3,
+      "New Mexico": 2,
+      "Montana": 1,
+      "Minnesota": 1,
+      "Colorado": 1,
+      "Oregon": 1
     }
   },
   "observed_vs_missing": {
     "median_household_income": {
-      "observed_median": 60807.0,
-      "never_observed_median": 61013.0,
-      "observed_n": 2880,
-      "never_observed_n": 263,
-      "mannwhitney_u": 368669.5,
-      "p_value": 0.47558994341549254
+      "observed_median": 60784.0,
+      "never_observed_median": 64009.0,
+      "observed_n": 3093,
+      "never_observed_n": 50,
+      "mannwhitney_u": 67663.0,
+      "p_value": 0.12906094223182854
     },
     "poverty_rate": {
       "observed_median": 13.7,
-      "never_observed_median": 12.8,
-      "observed_n": 2880,
-      "never_observed_n": 263,
-      "mannwhitney_u": 408944.5,
-      "p_value": 0.031909621172951375
+      "never_observed_median": 12.1,
+      "observed_n": 3093,
+      "never_observed_n": 50,
+      "mannwhitney_u": 87076.0,
+      "p_value": 0.12556409600643254
     },
     "rural_urban_continuum_code": {
       "observed_median": 6.0,
       "never_observed_median": 9.0,
-      "observed_n": 2880,
-      "never_observed_n": 264,
-      "mannwhitney_u": 191413.5,
-      "p_value": 1.651488320042976e-41
+      "observed_n": 3094,
+      "never_observed_n": 50,
+      "mannwhitney_u": 26250.0,
+      "p_value": 5.486414534898894e-16
     },
     "population": {
-      "observed_median": 28355.5,
-      "never_observed_median": 7254.0,
-      "observed_n": 2880,
-      "never_observed_n": 264,
-      "mannwhitney_u": 574889.5,
-      "p_value": 2.7423514087184733e-43
+      "observed_median": 26589.5,
+      "never_observed_median": 3936.5,
+      "observed_n": 3094,
+      "never_observed_n": 50,
+      "mannwhitney_u": 133781.0,
+      "p_value": 7.834310900696562e-19
     },
     "non_iou_share_of_utilities": {
       "observed_median": 0.667,
       "never_observed_median": 1.0,
-      "observed_n": 2874,
-      "never_observed_n": 248,
-      "mannwhitney_u": 132939.0,
-      "p_value": 1.1369230286498466e-61
+      "observed_n": 3078,
+      "never_observed_n": 44,
+      "mannwhitney_u": 16221.5,
+      "p_value": 1.936800738166841e-18
     },
     "cooperative_share_of_utilities": {
       "observed_median": 0.5,
-      "never_observed_median": 0.5,
-      "observed_n": 2874,
-      "never_observed_n": 248,
-      "mannwhitney_u": 331522.0,
-      "p_value": 0.06471367036472374
+      "never_observed_median": 0.367,
+      "observed_n": 3078,
+      "never_observed_n": 44,
+      "mannwhitney_u": 73416.0,
+      "p_value": 0.3311477316019995
     }
   },
   "mechanism_model": {
     "fitted": true,
     "n": 3121,
-    "observed_rate": 0.9209,
-    "pseudo_r2": 0.2886,
+    "observed_rate": 0.9859,
+    "pseudo_r2": 0.3571,
     "terms": {
       "const": {
-        "coef": 5.2208,
-        "odds_ratio": 185.0837,
-        "ci_low_or": 18.0643,
-        "ci_high_or": 1896.3332,
-        "p_value": 1.0946430299091514e-05
+        "coef": 10.8611,
+        "odds_ratio": 52108.0591,
+        "ci_low_or": 157.782,
+        "ci_high_or": 17208869.7127,
+        "p_value": 0.00024225169474248042
       },
       "log_pop": {
-        "coef": 1.0489,
-        "odds_ratio": 2.8544,
-        "ci_low_or": 1.9762,
-        "ci_high_or": 4.123,
-        "p_value": 2.26127686397901e-08
+        "coef": 1.3391,
+        "odds_ratio": 3.8156,
+        "ci_low_or": 1.7608,
+        "ci_high_or": 8.2683,
+        "p_value": 0.0006892972147772564
       },
       "income_k": {
-        "coef": -0.0222,
-        "odds_ratio": 0.9781,
-        "ci_low_or": 0.967,
-        "ci_high_or": 0.9893,
-        "p_value": 0.00014256365838077168
+        "coef": -0.0461,
+        "odds_ratio": 0.955,
+        "ci_low_or": 0.9334,
+        "ci_high_or": 0.977,
+        "p_value": 7.692587283816088e-05
       },
       "rucc": {
-        "coef": -0.1857,
-        "odds_ratio": 0.8305,
-        "ci_low_or": 0.7586,
-        "ci_high_or": 0.9092,
-        "p_value": 5.8049104517646016e-05
+        "coef": -0.2625,
+        "odds_ratio": 0.7692,
+        "ci_low_or": 0.5955,
+        "ci_high_or": 0.9934,
+        "p_value": 0.04435455353541022
       },
       "noniou_share_of_utilities": {
-        "coef": -5.9449,
-        "odds_ratio": 0.0026,
-        "ci_low_or": 0.001,
-        "ci_high_or": 0.0067,
-        "p_value": 2.5199427070229517e-35
+        "coef": -8.6445,
+        "odds_ratio": 0.0002,
+        "ci_low_or": 0.0,
+        "ci_high_or": 0.0035,
+        "p_value": 1.386446067697249e-08
       }
     }
+  },
+  "extent_model": {
+    "fitted": true,
+    "n": 3121,
+    "panel_months": 134,
+    "mean_frac_present": 0.8849,
+    "median_frac_present": 0.9701,
+    "terms": {
+      "const": {
+        "coef": 2.1551,
+        "odds_ratio": 8.6287,
+        "ci_low_or": 3.7577,
+        "ci_high_or": 19.8137,
+        "p_value": 3.750152339187668e-07
+      },
+      "log_pop": {
+        "coef": 0.8901,
+        "odds_ratio": 2.4353,
+        "ci_low_or": 2.1087,
+        "ci_high_or": 2.8126,
+        "p_value": 9.006667679682036e-34
+      },
+      "income_k": {
+        "coef": -0.0213,
+        "odds_ratio": 0.9789,
+        "ci_low_or": 0.9745,
+        "ci_high_or": 0.9833,
+        "p_value": 2.7017865178422473e-20
+      },
+      "rucc": {
+        "coef": -0.0915,
+        "odds_ratio": 0.9125,
+        "ci_low_or": 0.8857,
+        "ci_high_or": 0.9402,
+        "p_value": 1.8195007627516842e-09
+      },
+      "noniou_share_of_utilities": {
+        "coef": -2.8601,
+        "odds_ratio": 0.0573,
+        "ci_low_or": 0.0378,
+        "ci_high_or": 0.0867,
+        "p_value": 1.5341118222626626e-41
+      }
+    },
+    "bands": [
+      {
+        "band": "never",
+        "counties": 44,
+        "population": 330783,
+        "median_income": 62950.0,
+        "median_noniou_share": 1.0
+      },
+      {
+        "band": "under 25% of panel",
+        "counties": 51,
+        "population": 596047,
+        "median_income": 60328.0,
+        "median_noniou_share": 1.0
+      },
+      {
+        "band": "25-75%",
+        "counties": 370,
+        "population": 19194750,
+        "median_income": 60858.0,
+        "median_noniou_share": 0.8
+      },
+      {
+        "band": "75-99%",
+        "counties": 1212,
+        "population": 97481067,
+        "median_income": 61275.0,
+        "median_noniou_share": 0.667
+      },
+      {
+        "band": "99-100%",
+        "counties": 1444,
+        "population": 212464110,
+        "median_income": 60324.0,
+        "median_noniou_share": 0.667
+      }
+    ],
+    "counties_under_75pct": 465,
+    "population_under_75pct": 20121580
   },
   "publisher_coverage": {
     "years_published": [
@@ -222,11 +304,11 @@
     }
   },
   "collection_gaps": {
-    "expected_ticks_on_15min_grid": 110961,
-    "ticks_present": 109683,
-    "ticks_absent": 1278,
-    "pct_of_timeline_unobserved": 1.152,
-    "n_gaps": 405,
+    "expected_ticks_on_15min_grid": 391568,
+    "ticks_present": 389621,
+    "ticks_absent": 1947,
+    "pct_of_timeline_unobserved": 0.497,
+    "n_gaps": 494,
     "longest_gaps": [
       {
         "start": "2015-01-06 22:45:00",
@@ -235,8 +317,14 @@
         "hours": 24.5
       },
       {
-        "start": "2015-12-31 00:00:00",
-        "end": "2016-01-01 00:00:00",
+        "start": "2020-12-31 00:00:00",
+        "end": "2021-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
+        "start": "2019-12-31 00:00:00",
+        "end": "2020-01-01 00:00:00",
         "minutes": 1440,
         "hours": 24.0
       },
@@ -247,8 +335,32 @@
         "hours": 24.0
       },
       {
+        "start": "2021-12-31 00:00:00",
+        "end": "2022-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
+        "start": "2018-12-31 00:00:00",
+        "end": "2019-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
+        "start": "2017-12-31 00:00:00",
+        "end": "2018-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
         "start": "2014-12-31 00:00:00",
         "end": "2015-01-01 00:00:00",
+        "minutes": 1440,
+        "hours": 24.0
+      },
+      {
+        "start": "2015-12-31 00:00:00",
+        "end": "2016-01-01 00:00:00",
         "minutes": 1440,
         "hours": 24.0
       },
@@ -257,88 +369,58 @@
         "end": "2016-03-12 19:15:00",
         "minutes": 1050,
         "hours": 17.5
-      },
-      {
-        "start": "2017-04-01 18:00:00",
-        "end": "2017-04-02 11:00:00",
-        "minutes": 1020,
-        "hours": 17.0
-      },
-      {
-        "start": "2017-07-06 22:30:00",
-        "end": "2017-07-07 11:30:00",
-        "minutes": 780,
-        "hours": 13.0
-      },
-      {
-        "start": "2017-04-22 11:00:00",
-        "end": "2017-04-22 18:00:00",
-        "minutes": 420,
-        "hours": 7.0
-      },
-      {
-        "start": "2016-08-12 14:15:00",
-        "end": "2016-08-12 20:45:00",
-        "minutes": 390,
-        "hours": 6.5
-      },
-      {
-        "start": "2016-11-06 11:45:00",
-        "end": "2016-11-06 17:15:00",
-        "minutes": 330,
-        "hours": 5.5
       }
     ],
     "thinnest_ticks": [
       {
-        "ts": "2015-06-18 18:30:00",
+        "ts": "2025-09-07 00:00:52",
         "counties_reporting": 1,
-        "customers_out_national": 30
+        "customers_out_national": 10
       },
       {
-        "ts": "2015-07-01 19:15:00",
+        "ts": "2023-10-19 06:30:00",
         "counties_reporting": 1,
-        "customers_out_national": 692
+        "customers_out_national": 466
       },
       {
-        "ts": "2015-06-12 15:00:00",
+        "ts": "2025-09-09 03:30:49",
         "counties_reporting": 1,
-        "customers_out_national": 6
+        "customers_out_national": 10
       },
       {
-        "ts": "2015-06-30 16:45:00",
+        "ts": "2023-10-19 06:45:00",
         "counties_reporting": 1,
-        "customers_out_national": 1
+        "customers_out_national": 466
       },
       {
-        "ts": "2015-05-21 18:30:00",
+        "ts": "2023-10-19 08:15:00",
         "counties_reporting": 1,
-        "customers_out_national": 1
+        "customers_out_national": 466
       },
       {
-        "ts": "2015-01-06 17:45:00",
+        "ts": "2023-10-19 11:15:00",
         "counties_reporting": 1,
-        "customers_out_national": 3
+        "customers_out_national": 466
       },
       {
-        "ts": "2016-08-12 13:30:00",
+        "ts": "2025-09-08 20:15:42",
         "counties_reporting": 1,
-        "customers_out_national": 4
+        "customers_out_national": 10
       },
       {
-        "ts": "2015-06-29 09:45:00",
+        "ts": "2025-09-09 02:15:53",
         "counties_reporting": 1,
-        "customers_out_national": 18
+        "customers_out_national": 10
       },
       {
-        "ts": "2014-11-04 17:45:00",
+        "ts": "2023-10-19 03:45:00",
         "counties_reporting": 1,
-        "customers_out_national": 1
+        "customers_out_national": 466
       },
       {
-        "ts": "2015-11-18 15:00:00",
+        "ts": "2025-09-07 01:30:37",
         "counties_reporting": 1,
-        "customers_out_national": 3
+        "customers_out_national": 10
       }
     ]
   }

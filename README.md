@@ -10,11 +10,11 @@ Blackstart reconstructs power-restoration times for every US county from
 Before it asks that, it establishes whether the question can honestly be
 answered at all.
 
-> **Status: M0 in progress.** No restoration time has been computed and no
-> county has been described as under-served. The
-> [blueprint](Blackstart_Blueprint.md) fixes what was measured before the
-> project started; the pre-registration fixing the decision thresholds is
-> committed before any restoration time exists.
+> **Status: M0 complete.** No restoration time has been computed and no county
+> has been described as under-served. The [M0 summary](Blackstart_M0_Summary.md)
+> re-measures the [blueprint](Blackstart_Blueprint.md) on all twelve years and
+> corrects it; the pre-registration fixing the decision thresholds is committed
+> before any restoration time exists.
 
 ---
 
@@ -39,34 +39,53 @@ Every analysis published on this dataset reads (b) as (a).
 
 ## What M0 established
 
-Measured on 43,013,005 observations, 2014–2017 — four of the twelve years.
-Full record in [`Blackstart_Blueprint.md`](Blackstart_Blueprint.md).
+Measured on **249,316,543 observations**, 2014–2025, all twelve years. Full
+record in [`Blackstart_M0_Summary.md`](Blackstart_M0_Summary.md).
 
-- **264 of 3,144 counties never appear in the outage record at all**, home to
-  **8.3 million people**.
-- **1.15% of the timeline has no observation from any county in America.** The
-  longest single national blind spot runs **24.5 hours**.
-- A county served entirely by cooperatives and municipal utilities has
-  **0.3% the odds** of appearing in the record as an otherwise identical county
-  served by investor-owned utilities (OR 0.003, 95% CI [0.001, 0.007]).
-- The publisher's own figures put **12.3 to 17.4 million US electricity
-  customers** outside the record in 2022. Nebraska — the only entirely
-  publicly-owned power state in the country — sits at **48% coverage**, flat,
-  all year.
+Counties grouped by how much of the 134-month panel they appear in:
+
+| Band | Counties | Population | Median income | Non-IOU share |
+|---|---:|---:|---:|---:|
+| Never | 44 | 330,783 | $62,950 | **1.00** |
+| Under 25% of panel | 51 | 596,047 | $60,328 | **1.00** |
+| 25–75% | 370 | 19,194,750 | $60,858 | 0.80 |
+| 75–99% | 1,212 | 97,481,067 | $61,275 | 0.67 |
+| 99–100% | 1,444 | 212,464,110 | $60,324 | 0.67 |
+
+**The income column does not move. The ownership column moves monotonically.**
+
+Coverage in America's only national outage archive is graded by who owns the
+wires, and not at all by how rich the county is. A county served entirely by
+cooperatives and municipals appears in a given month at **6% the odds** of an
+otherwise identical investor-owned county (OR 0.057, CI [0.038, 0.087],
+p = 1.5e-41).
+
+**465 counties, home to 20.1 million people, appear in under 75% of the panel.**
 
 ### The first thing this did was break its own pitch
 
-The intended headline was *"the poorest counties are invisible."* It is false.
+The intended headline was *"the poorest counties are invisible."* It is false,
+and the pitch had to be rebuilt around the version that is true.
 
-Never-observed counties are **not poorer** (median income $61,013 vs $60,807,
-p = 0.48). They are **smaller, more rural, and co-op served**. Conditional on
-those, richer counties are if anything very slightly *less* likely to be seen.
+That changes the project rather than ending it: income is orthogonal to being
+observed, so an income effect measured inside the observed sample is not
+manufactured by the sampling — but the observed sample is the investor-owned,
+more urban half of the country, and that restriction belongs in the headline
+rather than the appendix.
 
-That changes the project rather than ending it: income is close to orthogonal
-to being observed, so an income effect measured inside the observed sample is
-not manufactured by the sampling — but the observed sample is the
-investor-owned, more urban half of the country, and that restriction belongs in
-the headline rather than the appendix.
+### The second thing it did was correct its own first answer
+
+The blueprint measured coverage on 2014–2017 and found 264 counties and 8.3
+million people never observed. On the full archive it is **50 counties and
+348,001 people** — the partial sample overstated the missing population **by a
+factor of 24**, because EAGLE-I's collection expanded from 2,152 counties in
+2014 to 3,076 in 2025 and the early years measure the programme's infancy.
+
+### And it found the archive is missing New Year's Eve, eight years running
+
+The annual files for **2014–2021 all stop at `12-31 00:00:00`**; 2022 onward run
+to `23:45`. The whole of 31 December is absent for eight consecutive years,
+accounting for about **39% of every national blind spot in the archive**.
 
 ### The mechanism reproduces a number it was never fitted to
 

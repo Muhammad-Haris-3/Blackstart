@@ -1,6 +1,26 @@
 {
-  "built_at": "2026-09-02T15:14:36Z",
+  "built_at": "2026-09-02T16:50:59Z",
   "per_year": {
+    "2014": {
+      "rows": 1689460,
+      "counties": 2152,
+      "first_ts": "2014-11-01 04:00:00",
+      "last_ts": "2014-12-31 00:00:00",
+      "null_customers_out": 0,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 78205,
+      "load_seconds": 5.7
+    },
+    "2015": {
+      "rows": 12939157,
+      "counties": 2498,
+      "first_ts": "2015-01-01 00:00:00",
+      "last_ts": "2015-12-31 00:00:00",
+      "null_customers_out": 0,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 251333,
+      "load_seconds": 23.5
+    },
     "2016": {
       "rows": 13306024,
       "counties": 2405,
@@ -9,7 +29,7 @@
       "null_customers_out": 0,
       "nonpositive_customers_out": 0,
       "max_customers_out": 467041,
-      "load_seconds": 40.7
+      "load_seconds": 20.2
     },
     "2017": {
       "rows": 15078364,
@@ -19,62 +39,145 @@
       "null_customers_out": 162648,
       "nonpositive_customers_out": 0,
       "max_customers_out": 1777800,
-      "load_seconds": 42.5
+      "load_seconds": 20.2
+    },
+    "2018": {
+      "rows": 21776806,
+      "counties": 2895,
+      "first_ts": "2018-01-01 00:00:00",
+      "last_ts": "2018-12-31 00:00:00",
+      "null_customers_out": 2027828,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 284600,
+      "load_seconds": 28.0
+    },
+    "2019": {
+      "rows": 24074122,
+      "counties": 3025,
+      "first_ts": "2019-01-01 00:00:00",
+      "last_ts": "2019-12-31 00:00:00",
+      "null_customers_out": 1366771,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 313327,
+      "load_seconds": 33.3
+    },
+    "2020": {
+      "rows": 25545517,
+      "counties": 3072,
+      "first_ts": "2020-01-01 00:00:00",
+      "last_ts": "2020-12-31 00:00:00",
+      "null_customers_out": 2101520,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 279858,
+      "load_seconds": 34.2
+    },
+    "2021": {
+      "rows": 24826102,
+      "counties": 3045,
+      "first_ts": "2021-01-01 00:00:00",
+      "last_ts": "2021-12-31 00:00:00",
+      "null_customers_out": 1104738,
+      "nonpositive_customers_out": 0,
+      "max_customers_out": 455986,
+      "load_seconds": 32.9
+    },
+    "2022": {
+      "rows": 25796465,
+      "counties": 3057,
+      "first_ts": "2022-01-01 00:00:00",
+      "last_ts": "2022-12-31 23:45:00",
+      "null_customers_out": 0,
+      "nonpositive_customers_out": 1280476,
+      "max_customers_out": 456573,
+      "load_seconds": 49.6
+    },
+    "2023": {
+      "rows": 26101051,
+      "counties": 3058,
+      "first_ts": "2023-01-01 00:00:00",
+      "last_ts": "2023-12-31 23:45:00",
+      "null_customers_out": 0,
+      "nonpositive_customers_out": 1306670,
+      "max_customers_out": 348829,
+      "load_seconds": 50.4
+    },
+    "2024": {
+      "rows": 27701334,
+      "counties": 3061,
+      "first_ts": "2024-01-01 00:00:00",
+      "last_ts": "2024-12-31 23:45:00",
+      "null_customers_out": 0,
+      "nonpositive_customers_out": 1085214,
+      "max_customers_out": 1660703,
+      "load_seconds": 44.2
+    },
+    "2025": {
+      "rows": 30482141,
+      "counties": 3076,
+      "first_ts": "2025-01-01 00:00:00",
+      "last_ts": "2025-12-31 23:45:00",
+      "null_customers_out": 1972650,
+      "nonpositive_customers_out": 1139675,
+      "max_customers_out": 1717886,
+      "load_seconds": 49.3
     }
   },
   "store": {
-    "observations": 43013005,
-    "distinct_counties": 2889,
-    "distinct_ticks": 109683,
+    "observations": 249316543,
+    "distinct_counties": 3113,
+    "distinct_ticks": 389621,
     "first_ts": "2014-11-01 04:00:00",
-    "last_ts": "2017-12-31 00:00:00"
+    "last_ts": "2025-12-31 23:45:00"
   },
   "checks": {
     "tick_gap_minutes_top10": [
       {
         "gap_minutes": 15,
-        "n": 109277
+        "n": 388996
       },
       {
         "gap_minutes": 30,
-        "n": 325
+        "n": 379
+      },
+      {
+        "gap_minutes": 0,
+        "n": 118
       },
       {
         "gap_minutes": 45,
-        "n": 30
+        "n": 38
       },
       {
         "gap_minutes": 75,
-        "n": 12
+        "n": 15
       },
       {
         "gap_minutes": 90,
-        "n": 9
-      },
-      {
-        "gap_minutes": 105,
-        "n": 6
-      },
-      {
-        "gap_minutes": 60,
-        "n": 5
+        "n": 10
       },
       {
         "gap_minutes": 1440,
-        "n": 3
+        "n": 8
       },
       {
-        "gap_minutes": 180,
-        "n": 1
+        "gap_minutes": 105,
+        "n": 7
       },
       {
-        "gap_minutes": 255,
-        "n": 1
+        "gap_minutes": 14,
+        "n": 7
+      },
+      {
+        "gap_minutes": 60,
+        "n": 6
       }
     ],
     "tick_grid_is_15min": true,
     "duplicate_fips_ts_pairs": 0,
     "fips_not_5_digits": 0,
-    "fips_with_multiple_names": 0
+    "years_with_total_customers": [
+      2024
+    ],
+    "fips_with_multiple_names": 2
   }
 }

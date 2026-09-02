@@ -57,6 +57,9 @@ def load_frames() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     span = con.execute(
         "SELECT min(year), max(year), count(DISTINCT year) FROM outage_obs"
     ).fetchone()
+    panel_months = con.execute(
+        "SELECT count(DISTINCT (CAST(year AS INTEGER) * 100 + month(ts))) FROM outage_obs"
+    ).fetchone()[0]
     ticks = con.execute(
         """
         SELECT min(ts) AS first_ts, max(ts) AS last_ts, count(*) AS ticks_present
@@ -68,6 +71,7 @@ def load_frames() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     cov = pd.read_parquet(INTERIM / "county_covariates.parquet")
     mix = pd.read_parquet(INTERIM / "county_ownership_mix.parquet")
     presence.attrs["span"] = span
+    presence.attrs["panel_months"] = panel_months
     presence.attrs["ticks"] = ticks.iloc[0].to_dict()
     return presence, cov, mix
 
@@ -185,6 +189,91 @@ def mechanism_model(panel: pd.DataFrame) -> dict:
         "observed_rate": round(float(y.mean()), 4),
         "pseudo_r2": round(float(res.prsquared), 4),
         "terms": terms,
+    }
+
+
+def extent_model(panel: pd.DataFrame, panel_months: int) -> dict:
+    """How much of the panel is a county present for?
+
+    Over the full twelve years only 50 counties are never observed at all, and
+    a logistic regression on an outcome that rare is close to separated -- the
+    intercept's confidence interval spans five orders of magnitude, which is
+    the model saying it cannot see the boundary.
+
+    The better-posed question, and the one the project actually needs, is not
+    whether a county ever appears but for how much of the panel it appears.
+    A county that enters the record in 2019 is missing for Harvey, Irma, Maria
+    and Michael no matter how completely it is observed today, so an equity
+    comparison for a 2017 storm cannot use it.
+
+    Fitted as a fractional logit (GLM, binomial family, months present out of
+    months in the panel) with robust standard errors -- n = 3,121 with a
+    continuous outcome instead of 50 positives.
+    """
+    cols = ["log_pop", "income_k", "rucc", "noniou_share_of_utilities"]
+    d = panel.dropna(subset=cols).copy()
+    d["frac_present"] = (d["months_present"] / panel_months).clip(0, 1)
+
+    X = sm.add_constant(d[cols].astype(float))
+    try:
+        res = sm.GLM(
+            d["frac_present"],
+            X,
+            family=sm.families.Binomial(),
+            var_weights=np.full(len(d), panel_months),
+        ).fit(cov_type="HC0")
+    except Exception as exc:
+        return {"fitted": False, "reason": str(exc)}
+
+    conf = res.conf_int()
+    terms = {
+        name: {
+            "coef": round(float(res.params[name]), 4),
+            "odds_ratio": round(float(np.exp(res.params[name])), 4),
+            "ci_low_or": round(float(np.exp(conf.loc[name, 0])), 4),
+            "ci_high_or": round(float(np.exp(conf.loc[name, 1])), 4),
+            "p_value": float(res.pvalues[name]),
+        }
+        for name in res.params.index
+    }
+
+    bands = []
+    for label, lo, hi in [
+        ("never", -0.001, 0.001),
+        ("under 25% of panel", 0.001, 0.25),
+        ("25-75%", 0.25, 0.75),
+        ("75-99%", 0.75, 0.99),
+        ("99-100%", 0.99, 1.001),
+    ]:
+        m = d[(d["frac_present"] > lo) & (d["frac_present"] <= hi)]
+        bands.append(
+            {
+                "band": label,
+                "counties": int(len(m)),
+                "population": int(m["pop_2023"].sum()),
+                "median_income": (
+                    round(float(m["median_hh_income"].median()), 0)
+                    if m["median_hh_income"].notna().any()
+                    else None
+                ),
+                "median_noniou_share": (
+                    round(float(m["noniou_share_of_utilities"].median()), 3)
+                    if m["noniou_share_of_utilities"].notna().any()
+                    else None
+                ),
+            }
+        )
+
+    return {
+        "fitted": True,
+        "n": int(len(d)),
+        "panel_months": int(panel_months),
+        "mean_frac_present": round(float(d["frac_present"].mean()), 4),
+        "median_frac_present": round(float(d["frac_present"].median()), 4),
+        "terms": terms,
+        "bands": bands,
+        "counties_under_75pct": int((d["frac_present"] < 0.75).sum()),
+        "population_under_75pct": int(d.loc[d["frac_present"] < 0.75, "pop_2023"].sum()),
     }
 
 
@@ -334,6 +423,7 @@ def main() -> int:
         "universe": universe_summary(panel),
         "observed_vs_missing": contrast(panel),
         "mechanism_model": mechanism_model(panel),
+        "extent_model": extent_model(panel, presence.attrs["panel_months"]),
         "publisher_coverage": published_comparison(panel),
         "collection_gaps": collection_gaps(),
     }
@@ -361,6 +451,28 @@ def main() -> int:
                 f"  {name:28} OR {t['odds_ratio']:>8.3f}  "
                 f"[{t['ci_low_or']:.3f}, {t['ci_high_or']:.3f}]  p={t['p_value']:.3g}"
             )
+    e = results["extent_model"]
+    if e.get("fitted"):
+        print(
+            f"\nfractional logit on share of the {e['panel_months']}-month "
+            f"panel observed, n={e['n']}"
+        )
+        for name, t in e["terms"].items():
+            print(
+                f"  {name:28} OR {t['odds_ratio']:>8.3f}  "
+                f"[{t['ci_low_or']:.3f}, {t['ci_high_or']:.3f}]  p={t['p_value']:.3g}"
+            )
+        print(f"  {'band':22}{'counties':>10}{'population':>14}{'med income':>12}{'non-IOU':>9}")
+        for b in e["bands"]:
+            print(
+                f"  {b['band']:22}{b['counties']:>10,}{b['population']:>14,}"
+                f"{(b['median_income'] or 0):>12,.0f}{(b['median_noniou_share'] or 0):>9.2f}"
+            )
+        print(
+            f"  counties present for under 75% of the panel: {e['counties_under_75pct']:,} "
+            f"({e['population_under_75pct']:,} people)"
+        )
+
     g = results["collection_gaps"]
     print(
         f"\ntimeline: {g['ticks_absent']:,} of {g['expected_ticks_on_15min_grid']:,} "
