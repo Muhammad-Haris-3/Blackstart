@@ -1,0 +1,67 @@
+{
+  "total": {
+    "events": 57907,
+    "years": [
+      "2015"
+    ],
+    "with_county_fips": 35116,
+    "pct_with_county_fips": 60.64,
+    "distinct_counties": 2996,
+    "distinct_episodes": 9522,
+    "dst_ambiguity_affected_rows": 36763,
+    "placement": {
+      "events_total": 57907,
+      "events_county_filed": 35116,
+      "events_zone_filed": 22791,
+      "zone_events_placed": 18286,
+      "zone_events_unplaceable": 4505,
+      "event_county_pairs": 57507,
+      "pct_events_placed": 92.22,
+      "mean_counties_per_zone_event": 1.24,
+      "zone_snapshot": "bp05mr24.dbx"
+    }
+  },
+  "per_year": {
+    "2015": {
+      "rows": 57907,
+      "event_types": 48,
+      "cz_type_counts": {
+        "C": 35116,
+        "Z": 22791
+      },
+      "rows_with_county_fips": 35116,
+      "pct_with_county_fips": 60.64,
+      "rows_without_parseable_timezone": 0,
+      "timezone_values": {
+        "CST-6": 27082,
+        "EST-5": 20843,
+        "MST-7": 6323,
+        "PST-8": 2519,
+        "HST-10": 762,
+        "AKST-9": 220,
+        "AST-4": 119,
+        "GST10": 25,
+        "SST-11": 14
+      },
+      "rows_with_unparsed_begin_time": 0,
+      "rows_ending_before_they_begin": 0,
+      "events_with_coordinates": 37287,
+      "pct_with_coordinates": 64.39,
+      "magnitude_populated_pct": 49.45,
+      "top_event_types": {
+        "Thunderstorm Wind": 14400,
+        "Hail": 9398,
+        "Flash Flood": 5063,
+        "Winter Weather": 4242,
+        "Winter Storm": 3605,
+        "Flood": 2587,
+        "Heavy Snow": 2557,
+        "High Wind": 2192,
+        "Marine Thunderstorm Wind": 1880,
+        "Heavy Rain": 1518,
+        "Drought": 1397,
+        "Tornado": 1320
+      }
+    }
+  }
+}

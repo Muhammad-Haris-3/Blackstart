@@ -1,0 +1,30 @@
+{
+  "index": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
+  "retrieved_at": "2026-09-02T15:31:24Z",
+  "files": {
+    "details_2014": "StormEvents_details-ftp_v1.0_d2014_c20260323.csv.gz",
+    "details_2015": "StormEvents_details-ftp_v1.0_d2015_c20260323.csv.gz",
+    "details_2016": "StormEvents_details-ftp_v1.0_d2016_c20260323.csv.gz",
+    "details_2017": "StormEvents_details-ftp_v1.0_d2017_c20260519.csv.gz",
+    "details_2018": "StormEvents_details-ftp_v1.0_d2018_c20260323.csv.gz",
+    "details_2019": "StormEvents_details-ftp_v1.0_d2019_c20260323.csv.gz",
+    "details_2020": "StormEvents_details-ftp_v1.0_d2020_c20260323.csv.gz",
+    "details_2021": "StormEvents_details-ftp_v1.0_d2021_c20260323.csv.gz",
+    "details_2022": "StormEvents_details-ftp_v1.0_d2022_c20260625.csv.gz",
+    "details_2023": "StormEvents_details-ftp_v1.0_d2023_c20260323.csv.gz",
+    "details_2024": "StormEvents_details-ftp_v1.0_d2024_c20260728.csv.gz",
+    "details_2025": "StormEvents_details-ftp_v1.0_d2025_c20260819.csv.gz",
+    "locations_2014": "StormEvents_locations-ftp_v1.0_d2014_c20260707.csv.gz",
+    "locations_2015": "StormEvents_locations-ftp_v1.0_d2015_c20260707.csv.gz",
+    "locations_2016": "StormEvents_locations-ftp_v1.0_d2016_c20260707.csv.gz",
+    "locations_2017": "StormEvents_locations-ftp_v1.0_d2017_c20260707.csv.gz",
+    "locations_2018": "StormEvents_locations-ftp_v1.0_d2018_c20260707.csv.gz",
+    "locations_2019": "StormEvents_locations-ftp_v1.0_d2019_c20260707.csv.gz",
+    "locations_2020": "StormEvents_locations-ftp_v1.0_d2020_c20260707.csv.gz",
+    "locations_2021": "StormEvents_locations-ftp_v1.0_d2021_c20260707.csv.gz",
+    "locations_2022": "StormEvents_locations-ftp_v1.0_d2022_c20260707.csv.gz",
+    "locations_2023": "StormEvents_locations-ftp_v1.0_d2023_c20260707.csv.gz",
+    "locations_2024": "StormEvents_locations-ftp_v1.0_d2024_c20260728.csv.gz",
+    "locations_2025": "StormEvents_locations-ftp_v1.0_d2025_c20260819.csv.gz"
+  }
+}
