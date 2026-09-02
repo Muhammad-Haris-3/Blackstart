@@ -1,7 +1,7 @@
 {
   "counties_with_geometry": 3243,
   "counties_with_panel": 3144,
-  "never_observed": 50,
-  "under_75pct": 483,
-  "population_under_75pct": 23771163
+  "never_observed": 49,
+  "under_75pct": 474,
+  "population_under_75pct": 20153987
 }

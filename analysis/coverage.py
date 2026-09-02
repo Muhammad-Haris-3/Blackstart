@@ -133,7 +133,18 @@ def reconcile_geography(con: duckdb.DuckDBPyConnection, presence: pd.DataFrame) 
         after = len(union)
         if after > before:
             if new not in presence.index:
-                continue
+                # A modern county that never reported under its own code still
+                # inherits its predecessor's coverage. Copper River was created
+                # out of Valdez-Cordova in 2019 and has never appeared in
+                # EAGLE-I under 02066, but it was watched for every month
+                # Valdez-Cordova was. Skipping it -- as an earlier version did
+                # -- records a county that was covered for 40 months as never
+                # observed.
+                presence.loc[new] = {
+                    c: np.nan for c in presence.columns
+                }
+                presence.at[new, "months_present"] = 0
+                presence.at[new, "ticks_observed"] = 0
             presence.at[new, "months_present"] = after
             changed.append(
                 {"fips": new, "months_before": before, "months_after": after,

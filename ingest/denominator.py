@@ -208,23 +208,33 @@ def main() -> int:
     # not, population-scaled as a last resort. Source recorded per county so a
     # result can always be traced to which rule produced its denominator.
     anchor = float(df.loc[df["mcc_plausible"], "mcc_per_person"].median())
+
+    # The allocation is not automatically better than the thing it replaces.
+    # Population weighting assumes a utility's customers are spread evenly over
+    # its declared service territory, and that fails where a utility nominally
+    # serves a county it barely reaches. Five West Texas counties share a single
+    # such utility and come out at 0.0105 customers per person -- an identical
+    # ratio across all five, which is the signature of one bad total spread
+    # proportionally. So the repair is checked against the same plausibility
+    # band it was built to restore, and falls through when it fails.
+    alloc_ok = (
+        df["allocated_customers"].notna()
+        & (df["allocated_customers"] > 0)
+        & (df["pop_2023"] > 0)
+        & df["alloc_per_person"].between(PLAUSIBLE_LOW, PLAUSIBLE_HIGH)
+    )
     df["customers"] = np.where(
         df["mcc_plausible"],
         df["eaglei_customers"],
-        np.where(
-            df["allocated_customers"].notna() & (df["allocated_customers"] > 0),
-            df["allocated_customers"],
-            df["pop_2023"] * anchor,
-        ),
+        np.where(alloc_ok, df["allocated_customers"], df["pop_2023"] * anchor),
     )
     df["customers_source"] = np.where(
         df["mcc_plausible"],
         "mcc",
-        np.where(
-            df["allocated_customers"].notna() & (df["allocated_customers"] > 0),
-            "eia_allocated",
-            "population_scaled",
-        ),
+        np.where(alloc_ok, "eia_allocated", "population_scaled"),
+    )
+    audit["allocation_rejected_as_implausible"] = int(
+        (~df["mcc_plausible"] & df["allocated_customers"].notna() & ~alloc_ok).sum()
     )
     audit["anchor_customers_per_person"] = round(anchor, 4)
     audit["denominator_sources"] = df["customers_source"].value_counts().to_dict()
