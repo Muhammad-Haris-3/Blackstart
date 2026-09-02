@@ -1,0 +1,11 @@
+{
+  "built_at": "2026-09-02T18:09:51Z",
+  "counties_with_geometry": 3243,
+  "overlay": {
+    "conus": {
+      "counties": 3117,
+      "pairs": 30885
+    }
+  },
+  "cds_credentials": "missing: Missing/incomplete configuration file: C:\\Users\\Khaliq/.cdsapirc"
+}
