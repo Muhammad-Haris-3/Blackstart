@@ -181,7 +181,13 @@ def describe(con: duckdb.DuckDBPyConnection, table: str = "outage_events") -> di
                quantile_cont(span_hours, 0.99),
                max(span_hours),
                sum(customer_hours),
-               median(peak_customers_out)
+               median(peak_customers_out),
+               -- The registered outcome. The sweep exists to show whether the
+               -- analyst's threshold moves it, so it has to be the thing
+               -- measured, not a correlate of it.
+               median(restore_hours_from_peak),
+               quantile_cont(restore_hours_from_peak, 0.90),
+               avg(CASE WHEN restore_hours_from_peak = 0 THEN 1.0 ELSE 0.0 END)
         FROM {table}
         """
     ).fetchone()
@@ -197,6 +203,9 @@ def describe(con: duckdb.DuckDBPyConnection, table: str = "outage_events") -> di
         "max_span_hours": round(float(row[6] or 0), 1),
         "total_customer_hours": float(row[7] or 0),
         "median_peak_customers_out": float(row[8] or 0),
+        "median_restore_hours": round(float(row[9] or 0), 2),
+        "p90_restore_hours": round(float(row[10] or 0), 2),
+        "pct_at_grid_floor": round(100 * float(row[11] or 0), 2),
     }
 
 
@@ -250,8 +259,9 @@ def sweep(con: duckdb.DuckDBPyConnection) -> list[dict]:
         print(
             f"  [{i:2}/{len(grid)}] gap={params['gap_tolerance_ticks']} "
             f"min={params['min_customers']:>3} frac={params['min_frac_customers']:<5} "
-            f"-> {d['events']:>9,} events  median {d['median_span_hours']:>5.2f}h  "
-            f"censored {d['pct_censored']:>4.1f}%",
+            f"-> {d['events']:>9,} ev  span {d['median_span_hours']:>5.2f}h  "
+            f"restore {d['median_restore_hours']:>5.2f}h  "
+            f"floor {d['pct_at_grid_floor']:>5.2f}%",
             flush=True,
         )
     con.execute("DROP TABLE IF EXISTS sweep_events")
@@ -304,13 +314,17 @@ def main() -> int:
         results["sweep"] = sweep(con)
         ev = [r["events"] for r in results["sweep"]]
         med = [r["median_span_hours"] for r in results["sweep"]]
+        rest = [r["median_restore_hours"] for r in results["sweep"]]
         results["sweep_spread"] = {
             "events_min": min(ev),
             "events_max": max(ev),
             "events_ratio": round(max(ev) / max(min(ev), 1), 2),
-            "median_hours_min": min(med),
-            "median_hours_max": max(med),
-            "median_hours_ratio": round(max(med) / max(min(med), 1e-9), 2),
+            "median_span_hours_min": min(med),
+            "median_span_hours_max": max(med),
+            "median_span_hours_ratio": round(max(med) / max(min(med), 1e-9), 2),
+            "median_restore_hours_min": min(rest),
+            "median_restore_hours_max": max(rest),
+            "median_restore_hours_ratio": round(max(rest) / max(min(rest), 1e-9), 2),
         }
 
     con.execute(

@@ -200,4 +200,61 @@ model is fitted, and recorded.
 
 ---
 
-*Amendments below this line, numbered, dated, with reasons. None yet.*
+*Amendments below this line, numbered, dated, with reasons.*
+
+---
+
+## Amendment 1 — 2026-09-02 — the monitoring rule was not measurable
+
+**What §2 said:** admit "only county-events whose county is observed in EAGLE-I
+for the entire calendar month containing the event."
+
+**Why it fails.** EAGLE-I writes a row only when somebody is out. A county with
+power all month produces no rows, and is byte-for-byte identical to a county
+nobody watched all month. "Observed for the entire month" is not a property
+this data can express, and registering it was a mistake. It is recorded here
+rather than quietly reinterpreted, because reinterpreting a registered rule
+after seeing the data is the failure this document exists to prevent.
+
+**What replaces it,** both measurable, both applied:
+
+1. **Bracketing.** The county produced observations in the month *before* and
+   the month *after* the event's month (waived at the panel's first and last
+   month). Monitoring that brackets an event is the best available evidence it
+   was continuous through it. This is usable because blank months are rare
+   where coverage is good: among the 1,611 counties present in ≥130 of the 134
+   panel months, the mean number of blank months is **0.38**.
+
+2. **Corroboration.** The county reappears in the record within **30 days**
+   after the event ends. This targets the specific failure that would bias the
+   outcome — a county that stops being scraped mid-outage yields an event that
+   looks restored when it was only abandoned. Collector-wide gaps are already
+   flagged as censoring; this catches the county-specific version, which
+   nothing else would. Right-censored events are exempt, since their ending is
+   already declared unobserved.
+
+**Effect on the sample,** measured after the rule was fixed and before any
+covariate was attached: bracketing removes 4,197 events, corroboration removes
+a further 488. Together **0.38%** of the post-exclusion sample.
+
+**What did not change:** the estimand, the primary parameter set, the outcome,
+the models, the thresholds, or the failure conditions.
+
+---
+
+## Amendment 2 — 2026-09-02 — the outcome has a floor at the grid resolution
+
+**Not a change of rule; a disclosure required before M3.**
+
+`restore_hours_from_peak` is zero for **8.16%** of eligible events and ≤15
+minutes for **22.17%**, because the peak and the last tick above the floor fall
+in the same or adjacent 15-minute stamps. These are not zero-duration events.
+They are events whose duration is **below the measurement resolution**, and
+they must enter the model as interval-censored in (0, 15] minutes — which §3
+already commits to, but which had not been quantified when §3 was written.
+
+The mass at the floor falls to 5.51% once events are restricted to those
+peaking above 5% of county customers, and the tail beyond three days grows from
+0.26% to 1.42%, so the floor is populated mostly by small blue-sky events that
+the storm join in §4 is expected to remove. **That expectation is stated here
+in advance and will be reported as met or not met**, rather than assumed.

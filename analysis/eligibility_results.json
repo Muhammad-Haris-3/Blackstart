@@ -1,0 +1,168 @@
+{
+  "run_at": "2026-09-02T17:30:39Z",
+  "corroboration_days": 30,
+  "funnel": [
+    {
+      "step": "all constructed events",
+      "events": 1267451,
+      "counties": 3042,
+      "removed": null,
+      "pct_of_all": 100.0,
+      "median_restore_hours": 1.0,
+      "right_censored": 3102
+    },
+    {
+      "step": "in period (2015 onward)",
+      "events": 1259297,
+      "counties": 3042,
+      "removed": 8154,
+      "pct_of_all": 99.36,
+      "median_restore_hours": 1.0,
+      "right_censored": 2983
+    },
+    {
+      "step": "not a territory",
+      "events": 1245829,
+      "counties": 3032,
+      "removed": 13468,
+      "pct_of_all": 98.29,
+      "median_restore_hours": 1.0,
+      "right_censored": 2975
+    },
+    {
+      "step": "not in the Connecticut overlap",
+      "events": 1245811,
+      "counties": 3032,
+      "removed": 18,
+      "pct_of_all": 98.29,
+      "median_restore_hours": 1.0,
+      "right_censored": 2975
+    },
+    {
+      "step": "monitoring brackets the event",
+      "events": 1241614,
+      "counties": 3020,
+      "removed": 4197,
+      "pct_of_all": 97.96,
+      "median_restore_hours": 1.0,
+      "right_censored": 2931
+    },
+    {
+      "step": "restoration corroborated (or censored)",
+      "events": 1241126,
+      "counties": 3020,
+      "removed": 488,
+      "pct_of_all": 97.92,
+      "median_restore_hours": 1.0,
+      "right_censored": 2931
+    }
+  ],
+  "eligible": {
+    "events": 1241126,
+    "counties": 3020,
+    "right_censored": 2931,
+    "left_truncated": 3171,
+    "pct_right_censored": 0.236,
+    "median_restore_hours": 1.0,
+    "p90_restore_hours": 5.0,
+    "p99_restore_hours": 29.5,
+    "max_restore_hours": 2594.0,
+    "total_customer_hours": 8599310276.5
+  },
+  "by_year": [
+    {
+      "year": 2015,
+      "events": 69273,
+      "counties": 2342,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 4.5,
+      "pct_right_censored": 1.832
+    },
+    {
+      "year": 2016,
+      "events": 75036,
+      "counties": 2239,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 4.75,
+      "pct_right_censored": 0.48
+    },
+    {
+      "year": 2017,
+      "events": 82137,
+      "counties": 2570,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 4.75,
+      "pct_right_censored": 0.376
+    },
+    {
+      "year": 2018,
+      "events": 105641,
+      "counties": 2694,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 4.75,
+      "pct_right_censored": 0.235
+    },
+    {
+      "year": 2019,
+      "events": 114545,
+      "counties": 2854,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 5.0,
+      "pct_right_censored": 0.154
+    },
+    {
+      "year": 2020,
+      "events": 122580,
+      "counties": 2961,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 5.0,
+      "pct_right_censored": 0.113
+    },
+    {
+      "year": 2021,
+      "events": 125586,
+      "counties": 2948,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 5.0,
+      "pct_right_censored": 0.104
+    },
+    {
+      "year": 2022,
+      "events": 137001,
+      "counties": 2946,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 5.0,
+      "pct_right_censored": 0.013
+    },
+    {
+      "year": 2023,
+      "events": 130684,
+      "counties": 2934,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 5.0,
+      "pct_right_censored": 0.096
+    },
+    {
+      "year": 2024,
+      "events": 138533,
+      "counties": 2947,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 5.25,
+      "pct_right_censored": 0.065
+    },
+    {
+      "year": 2025,
+      "events": 140110,
+      "counties": 2959,
+      "median_restore_hours": 1.0,
+      "p90_restore_hours": 5.0,
+      "pct_right_censored": 0.048
+    }
+  ],
+  "dropped_as_uncorroborated": {
+    "events": 488,
+    "counties": 387,
+    "median_restore_hours": 1.25,
+    "note": "Events whose county never reappears within 30 days. Their endings are unverifiable -- the county may have been restored or may simply have stopped being scraped."
+  }
+}
