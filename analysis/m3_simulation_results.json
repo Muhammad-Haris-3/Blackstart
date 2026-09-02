@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-09-02T21:24:53Z",
-  "reps": 40,
+  "run_at": "2026-09-02T23:45:25Z",
+  "reps": 200,
   "episodes_per_rep": 400,
-  "events_per_rep": 1614,
+  "events_per_rep": 1622,
   "planted_hazard_ratio": 0.85,
   "grid_hours": 0.25,
   "structure": {
@@ -11,34 +11,34 @@
     "utility_frailty_sd": 0.3
   },
   "stratified_cox_continuous": {
-    "n_reps": 40,
-    "mean": 0.8185,
+    "n_reps": 200,
+    "mean": 0.835,
     "target": 0.85,
-    "bias": -0.0315,
-    "bias_pct": -3.7,
-    "sd": 0.0859
+    "bias": -0.015,
+    "bias_pct": -1.77,
+    "sd": 0.0912
   },
   "stratified_cox_gridded": {
-    "n_reps": 40,
-    "mean": 0.8245,
+    "n_reps": 200,
+    "mean": 0.8415,
     "target": 0.85,
-    "bias": -0.0255,
-    "bias_pct": -3.0,
-    "sd": 0.0775
+    "bias": -0.0085,
+    "bias_pct": -1.0,
+    "sd": 0.0848
   },
   "unstratified_cox_gridded": {
-    "n_reps": 40,
-    "mean": 0.4627,
+    "n_reps": 200,
+    "mean": 0.4672,
     "target": 0.85,
-    "bias": -0.3873,
-    "bias_pct": -45.57,
-    "sd": 0.0299
+    "bias": -0.3828,
+    "bias_pct": -45.03,
+    "sd": 0.03
   },
   "fine_gray_gridded_different_estimand": {
-    "mean_subdistribution_hr": 0.6372,
-    "sd": 0.034,
+    "mean_subdistribution_hr": 0.6373,
+    "sd": 0.0373,
     "note": "sHR is a different estimand from the planted cause-specific HR of 0.85; the gap is expected, not bias."
   },
-  "ci_coverage_continuous": 0.875,
-  "ci_coverage_gridded": 0.925
+  "ci_coverage_continuous": 0.9,
+  "ci_coverage_gridded": 0.915
 }

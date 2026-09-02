@@ -1,0 +1,35 @@
+{
+  "run_at": "2026-09-02T23:54:11Z",
+  "planted_hazard_ratio": 0.85,
+  "reps": 3,
+  "boots_per_rep": 15,
+  "episodes_per_rep": 200,
+  "coverage_gate": 0.94,
+  "seconds": 43.6,
+  "model_based": {
+    "reps": 3,
+    "coverage": 1.0,
+    "mc_se": 0.0,
+    "coverage_ci": [
+      1.0,
+      1.0
+    ],
+    "mean_ci_width": 0.3584
+  },
+  "boot_based": {
+    "reps": 3,
+    "coverage": 1.0,
+    "mc_se": 0.0,
+    "coverage_ci": [
+      1.0,
+      1.0
+    ],
+    "mean_ci_width": 0.4458
+  },
+  "gate": {
+    "required": 0.94,
+    "achieved": 1.0,
+    "passes": true,
+    "passes_within_mc_error": true
+  }
+}

@@ -343,3 +343,78 @@ is absorbed regardless.
 fetch will re-run this validation across all twelve years and all seasons
 before M3 fits anything, and if the seasonal pattern does not replicate, this
 amendment is revised again.
+
+---
+
+## Amendment 4 — 2026-09-03 — the intervals are too narrow, and the fix is a cluster bootstrap
+
+**An amendment was pre-authorised on a different premise, and that premise
+failed.** At 40 replications the stratified Cox appeared to exaggerate the
+hazard ratio by 3.00%, which — since section 6 declares a positive at
+HR ≤ 0.90 — would have justified tightening the rule to require the *interval*
+below the threshold rather than the point estimate.
+
+At 200 replications that bias is **−1.00%, 1.42 SE from zero**. It was Monte
+Carlo noise. Tightening the threshold on it would have made the study
+needlessly conservative to protect against something that is not there, so the
+originally authorised amendment is **not made**.
+
+Two results are now settled instead, and one of them requires action.
+
+**Settled, no action needed.** The 15-minute grid does not bias the estimate:
+exact times −1.77%, gridded −1.00%, with the gridded estimator *closer* to
+truth. Amendment 2 is discharged. And stratification is load-bearing: dropping
+it returns −45.03% at 200 replications against −45.57% at 40, replicating to
+within half a percentage point, while carrying the smallest standard deviation
+of any estimator.
+
+**Not settled, and now unambiguous: the confidence intervals under-cover.**
+
+| | Coverage | Nominal | Distance |
+|---|---:|---:|---:|
+| Exact times | 90.0% | 95% | 3.24 SE below |
+| **15-minute grid** | **91.5%** | 95% | **2.27 SE below** |
+
+At 40 replications this was within a standard error and was left alone. At 200
+it is not. A 91.5% interval reported as 95% means the true false-positive rate
+is roughly **8.5%, not 5%** — the same inflated Type I error the abandoned
+amendment was meant to guard against, located in the standard errors rather
+than the point estimate, and biting hardest on exactly the positive finding
+this project would most want to claim.
+
+The cause is the utility frailty: it is present in the data-generating process
+and not in the model. Cluster-robust standard errors compensate partly and not
+fully.
+
+### What changes
+
+**The confidence interval for the primary estimate is derived from a cluster
+bootstrap over utilities**, not from the model's asymptotic or cluster-robust
+variance. Utilities are resampled with replacement, every row belonging to a
+sampled utility is taken, the stratified Cox is refitted on each resample, and
+the interval is the 2.5th and 97.5th percentiles of the bootstrap distribution
+of the log hazard ratio.
+
+Utilities are the resampling unit because they are the level at which the
+unmodelled dependence lives. Episodes remain strata within each resample, and
+episodes that lose exposure variation in a resample are dropped there, exactly
+as in the primary fit.
+
+**This is a gate, not an improvement.** The bootstrap must reach **≥94%
+coverage of a planted hazard ratio on the synthetic harness** before it is
+applied to any real restoration time. If it does not, the interval is still
+wrong and the correct response is to say so rather than to ship a nicer number.
+
+### What does not change
+
+The estimand, the sample, the primary parameter set, the storm-join windows,
+the outcome, the models, or the decision thresholds. Section 6 still declares a
+positive at HR ≤ 0.90 with a 95% interval excluding 1.0 — the interval is
+simply computed by a method that has been shown to cover.
+
+### Recorded honestly
+
+The point estimate needed no correction. The interval did. Reporting one and
+not the other, or quietly widening the interval by a fudge factor rather than
+fixing the variance estimator, would both have been easier and neither would
+have been defensible.
