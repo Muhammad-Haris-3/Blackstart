@@ -1,0 +1,274 @@
+{
+  "run_at": "2026-09-02T15:56:23Z",
+  "note": "Arithmetic on EIA-861 filings. SAIDI is minutes of interruption per customer per year. 'Hidden' means reported under the with-major-event-days column and absent from the without column -- the number the exclusion removes.",
+  "rows_usable": 8922,
+  "rows_dropped_incoherent": 1,
+  "utilities": 1069,
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "standards": {
+    "ieee": 6662,
+    "other": 2260
+  },
+  "per_year": [
+    {
+      "year": 2014,
+      "utilities": 790,
+      "customers_covered": 129577190,
+      "saidi_with_med": 222.2,
+      "saidi_without_med": 108.5,
+      "minutes_hidden_per_customer": 113.7,
+      "share_of_outage_time_hidden": 0.5117,
+      "customer_hours_hidden": 245524820.0
+    },
+    {
+      "year": 2015,
+      "utilities": 852,
+      "customers_covered": 135063033,
+      "saidi_with_med": 206.7,
+      "saidi_without_med": 113.2,
+      "minutes_hidden_per_customer": 93.5,
+      "share_of_outage_time_hidden": 0.4522,
+      "customer_hours_hidden": 210378015.0
+    },
+    {
+      "year": 2016,
+      "utilities": 889,
+      "customers_covered": 137031777,
+      "saidi_with_med": 253.1,
+      "saidi_without_med": 117.0,
+      "minutes_hidden_per_customer": 136.1,
+      "share_of_outage_time_hidden": 0.5377,
+      "customer_hours_hidden": 310829498.0
+    },
+    {
+      "year": 2017,
+      "utilities": 918,
+      "customers_covered": 139414732,
+      "saidi_with_med": 480.3,
+      "saidi_without_med": 114.5,
+      "minutes_hidden_per_customer": 365.8,
+      "share_of_outage_time_hidden": 0.7617,
+      "customer_hours_hidden": 850028773.0
+    },
+    {
+      "year": 2018,
+      "utilities": 955,
+      "customers_covered": 141352522,
+      "saidi_with_med": 350.1,
+      "saidi_without_med": 117.5,
+      "minutes_hidden_per_customer": 232.6,
+      "share_of_outage_time_hidden": 0.6645,
+      "customer_hours_hidden": 547994807.0
+    },
+    {
+      "year": 2019,
+      "utilities": 1007,
+      "customers_covered": 143457160,
+      "saidi_with_med": 287.3,
+      "saidi_without_med": 119.0,
+      "minutes_hidden_per_customer": 168.3,
+      "share_of_outage_time_hidden": 0.5859,
+      "customer_hours_hidden": 402434043.0
+    },
+    {
+      "year": 2020,
+      "utilities": 844,
+      "customers_covered": 144822307,
+      "saidi_with_med": 498.3,
+      "saidi_without_med": 119.2,
+      "minutes_hidden_per_customer": 379.1,
+      "share_of_outage_time_hidden": 0.7607,
+      "customer_hours_hidden": 914940770.0
+    },
+    {
+      "year": 2021,
+      "utilities": 880,
+      "customers_covered": 147704005,
+      "saidi_with_med": 443.4,
+      "saidi_without_med": 121.5,
+      "minutes_hidden_per_customer": 322.0,
+      "share_of_outage_time_hidden": 0.7261,
+      "customer_hours_hidden": 792622583.0
+    },
+    {
+      "year": 2022,
+      "utilities": 889,
+      "customers_covered": 149332795,
+      "saidi_with_med": 338.7,
+      "saidi_without_med": 125.7,
+      "minutes_hidden_per_customer": 213.0,
+      "share_of_outage_time_hidden": 0.6288,
+      "customer_hours_hidden": 530155189.0
+    },
+    {
+      "year": 2023,
+      "utilities": 898,
+      "customers_covered": 151451765,
+      "saidi_with_med": 343.5,
+      "saidi_without_med": 118.4,
+      "minutes_hidden_per_customer": 225.1,
+      "share_of_outage_time_hidden": 0.6552,
+      "customer_hours_hidden": 568154510.0
+    }
+  ],
+  "distribution": {
+    "median_minutes_hidden": 38.3,
+    "p90_minutes_hidden": 417.3,
+    "p99_minutes_hidden": 2982.0,
+    "max_minutes_hidden": 31154.2,
+    "median_share_hidden": 0.3015,
+    "pct_utilities_hiding_over_half": 32.44,
+    "pct_utility_years_with_zero_med": 25.7
+  },
+  "by_ownership": [
+    {
+      "ownership": "investor_owned",
+      "utility_years": 1678,
+      "customers": 1105536848,
+      "saidi_with_med": 350.7,
+      "saidi_without_med": 118.1,
+      "minutes_hidden": 232.6,
+      "share_hidden": 0.6634
+    },
+    {
+      "ownership": "cooperative",
+      "utility_years": 4731,
+      "customers": 161807751,
+      "saidi_with_med": 441.2,
+      "saidi_without_med": 154.3,
+      "minutes_hidden": 286.9,
+      "share_hidden": 0.6503
+    },
+    {
+      "ownership": "public",
+      "utility_years": 2512,
+      "customers": 151860775,
+      "saidi_with_med": 199.0,
+      "saidi_without_med": 75.4,
+      "minutes_hidden": 123.6,
+      "share_hidden": 0.621
+    },
+    {
+      "ownership": "other",
+      "utility_years": 1,
+      "customers": 1914,
+      "saidi_with_med": 4.4,
+      "saidi_without_med": 4.3,
+      "minutes_hidden": 0.1,
+      "share_hidden": 0.0227
+    }
+  ],
+  "largest_single_exclusions": [
+    {
+      "year": 2021,
+      "utility": "Navasota Valley Elec Coop, Inc",
+      "state": "TX",
+      "ownership": "Cooperative",
+      "customers": 20524,
+      "saidi_with_med": 31626.0,
+      "saidi_without_med": 471.8,
+      "minutes_hidden": 31154.2
+    },
+    {
+      "year": 2021,
+      "utility": "South Louisiana Elec Coop Assn",
+      "state": "LA",
+      "ownership": "Cooperative",
+      "customers": 21138,
+      "saidi_with_med": 21926.4,
+      "saidi_without_med": 145.6,
+      "minutes_hidden": 21780.8
+    },
+    {
+      "year": 2018,
+      "utility": "Three Notch Elec Member Corp",
+      "state": "GA",
+      "ownership": "Cooperative",
+      "customers": 15297,
+      "saidi_with_med": 20818.3,
+      "saidi_without_med": 553.9,
+      "minutes_hidden": 20264.5
+    },
+    {
+      "year": 2017,
+      "utility": "North Plains Electric Coop Inc",
+      "state": "TX",
+      "ownership": "Cooperative",
+      "customers": 7050,
+      "saidi_with_med": 17182.0,
+      "saidi_without_med": 225.2,
+      "minutes_hidden": 16956.8
+    },
+    {
+      "year": 2017,
+      "utility": "Glades Electric Coop, Inc",
+      "state": "FL",
+      "ownership": "Cooperative",
+      "customers": 16370,
+      "saidi_with_med": 16472.1,
+      "saidi_without_med": 193.5,
+      "minutes_hidden": 16278.6
+    },
+    {
+      "year": 2018,
+      "utility": "Florida Public Utilities Co",
+      "state": "FL",
+      "ownership": "Investor Owned",
+      "customers": 28139,
+      "saidi_with_med": 15755.8,
+      "saidi_without_med": 154.3,
+      "minutes_hidden": 15601.4
+    },
+    {
+      "year": 2022,
+      "utility": "Lee County Electric Coop, Inc",
+      "state": "FL",
+      "ownership": "Cooperative",
+      "customers": 237333,
+      "saidi_with_med": 13290.4,
+      "saidi_without_med": 71.4,
+      "minutes_hidden": 13218.9
+    },
+    {
+      "year": 2015,
+      "utility": "Butler Rural El Coop Assn, Inc - (KS)",
+      "state": "KS",
+      "ownership": "Cooperative",
+      "customers": 7243,
+      "saidi_with_med": 13484.0,
+      "saidi_without_med": 544.6,
+      "minutes_hidden": 12939.4
+    },
+    {
+      "year": 2021,
+      "utility": "Grayson Rural Electric Coop Corp",
+      "state": "KY",
+      "ownership": "Cooperative",
+      "customers": 14690,
+      "saidi_with_med": 11608.4,
+      "saidi_without_med": 358.6,
+      "minutes_hidden": 11249.8
+    },
+    {
+      "year": 2018,
+      "utility": "Mitchell Electric Member Corp",
+      "state": "GA",
+      "ownership": "Cooperative",
+      "customers": 24843,
+      "saidi_with_med": 11231.9,
+      "saidi_without_med": 507.6,
+      "minutes_hidden": 10724.3
+    }
+  ]
+}

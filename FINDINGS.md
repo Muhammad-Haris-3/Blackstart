@@ -291,3 +291,92 @@ It also finds artifacts: LaSalle Parish, Louisiana shows a 1,046-hour "event"
 peaking at 261 customers — a small persistent count that never clears the
 floor. Distinguishing the two is what the parameter sweep is for, and the sweep
 is a deliverable rather than an appendix.
+
+### The sweep says which conclusions are safe and which are not
+
+27 parameter sets, crossing gap tolerance (1, 2, 4 ticks) × absolute floor
+(10, 25, 100 customers) × relative floor (0%, 0.5%, 2% of customers):
+
+| | Min | Max | Ratio |
+|---|---|---|---|
+| **Events counted** | 91,603 | 1,155,268 | **12.6×** |
+| **Median duration (h)** | 1.75 | 2.00 | **1.14×** |
+
+**How many outages there are is almost entirely an artifact of the analyst's
+threshold. How long the typical one lasts is not.** A twelve-fold swing in
+count produces a fourteen-percent swing in median duration.
+
+This is the single most useful thing M1 has produced, because Blackstart's
+outcome is a duration. Any claim of the form "county X has more outages" would
+be unsupportable on this data; a claim of the form "restoration takes longer in
+county X" survives the choices. The pre-registration fixes one parameter set as
+primary and requires the headline to hold across all 27.
+
+---
+
+## 11. The reliability metric excludes the days the harm happens
+
+`analysis/med_exclusion.py`
+
+Utilities report reliability to EIA under IEEE Standard 1366, which permits
+excluding "major event days". Form 861 asks for SAIDI **both ways, in adjacent
+columns**, and utilities fill both in — so this needs no modelling and no
+EAGLE-I at all. It is arithmetic on 8,922 utility-year filings from 1,069
+utilities, 2014–2023, covering 129–151 million customers.
+
+SAIDI is minutes of interruption per customer per year.
+
+| Year | With major event days | Without | Hidden | Share hidden |
+|---:|---:|---:|---:|---:|
+| 2014 | 222.2 | 108.5 | 113.7 | 51.2% |
+| 2015 | 206.7 | 113.2 | 93.5 | 45.2% |
+| 2016 | 253.1 | 117.0 | 136.1 | 53.8% |
+| 2017 | 480.3 | 114.5 | 365.8 | **76.2%** |
+| 2018 | 350.1 | 117.5 | 232.6 | 66.5% |
+| 2019 | 287.3 | 119.0 | 168.3 | 58.6% |
+| 2020 | 498.3 | 119.2 | 379.1 | **76.1%** |
+| 2021 | 443.4 | 121.5 | 322.0 | 72.6% |
+| 2022 | 338.7 | 125.7 | 213.0 | 62.9% |
+| 2023 | 343.5 | 118.4 | 225.1 | 65.5% |
+
+**The exclusion removes between 45% and 76% of all recorded outage time, every
+year, for a decade.**
+
+Look down the "Without" column: 108, 113, 117, 114, 117, 119, 119, 121, 125,
+118. It barely moves. Now the "With" column: 222, 207, 253, 480, 350, 287, 498,
+443, 339, 343 — it more than doubles and halves again.
+
+**Every scrap of year-to-year variation in American electricity reliability
+lives inside the excluded days.** The published metric is not merely
+incomplete; it is stable *because* the variation has been removed from it, and
+the variation is the part that hurts people.
+
+Across individual filings the median utility-year hides 38.3 minutes and 30.2%
+of its outage time, but **32.4% of utility-years hide more than half**, and the
+tail is severe:
+
+| Year | Utility | Customers | With MED | Without | Hidden |
+|---|---|---:|---:|---:|---:|
+| 2021 | Navasota Valley Electric Coop (TX) | 20,524 | 31,626 | 471.8 | **21.6 days** |
+| 2021 | South Louisiana Electric Coop (LA) | 21,138 | 21,926 | 145.6 | 15.1 days |
+| 2018 | Three Notch Electric Membership (GA) | 15,297 | 20,818 | 553.9 | 14.1 days |
+| 2022 | Lee County Electric Coop (FL) | 237,333 | 13,290 | 71.4 | 9.2 days |
+
+Customer-weighted and pooled across the decade, cooperatives hide the most in
+absolute terms (286.9 min/customer/year) and public power the least (123.6),
+with investor-owned in between (232.6) — but the *share* hidden is remarkably
+constant across ownership at 62–66%.
+
+One filing in 8,923 was dropped as incoherent (outage time went *up* when major
+event days were removed).
+
+---
+
+## 12. The storm panel
+
+`ingest/storms.py`
+
+2014–2025: **771,302 events in 118,189 episodes**, across 3,311 counties.
+County placement rises from **57.1% to 93.3%** with the zone expansion; 52,061
+events remain unplaceable. The daylight-saving ambiguity described in §6
+affects **506,008 events (65.6%)** of the panel.

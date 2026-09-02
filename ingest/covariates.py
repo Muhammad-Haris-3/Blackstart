@@ -37,6 +37,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -233,30 +234,79 @@ def load_reliability(blob: bytes, year: int) -> pd.DataFrame:
     This is the file that makes the major-event-day exclusion measurable: the
     same utility's own reliability, counted both ways, in adjacent columns.
     """
-    head = pd.read_excel(io.BytesIO(blob), header=None, nrows=3)
-    standard = head.iloc[0].ffill()
-    med = head.iloc[1].ffill()
-    metric = head.iloc[2]
+    # The layout is not stable across the panel. Up to 2020 the MED qualifier
+    # lives in the metric row ("SAIDI With MED") with no standard banner; from
+    # 2021 it lives in a merged banner above ("Without Major Event Days") and
+    # the metric row says only "SAIDI". Keying off either geometry mislabels
+    # the other era, and the two eras then concat into disjoint columns full of
+    # nulls -- which is exactly what happened before this was rewritten.
+    #
+    # So the name is derived from all header text stacked above each column,
+    # and the reporting standard from block order: the first time a given
+    # (metric, MED treatment) pair appears it is the IEEE block, the second
+    # time it is the Other Standard block. That holds in both eras.
+    hdr = _find_header(blob)
+    head = pd.read_excel(io.BytesIO(blob), header=None, nrows=hdr + 1)
+    stacked = [
+        " ".join(
+            str(head.iloc[r].ffill().iloc[i])
+            for r in range(hdr + 1)
+            if str(head.iloc[r].ffill().iloc[i]).lower() not in ("nan", "")
+        ).lower()
+        for i in range(head.shape[1])
+    ]
+
+    def metric_of(text: str) -> str | None:
+        for key in ("saidi", "saifi", "caidi"):
+            if key in text:
+                return key
+        if "number of customers" in text:
+            return "number_of_customers"
+        if "highest dist" in text:
+            return "highest_dist_voltage"
+        if "outages recorded" in text:
+            return "outages_recorded_automatically"
+        if "inactive accounts" in text:
+            return "inactive_accounts_included"
+        if "momentary" in text:
+            return "momentary_interruptions"
+        return None
+
+    def med_of(text: str) -> str:
+        if "without" in text or "minus med" in text:
+            return "without_med"
+        if "minus los" in text or "loss of supply" in text:
+            return "los_removed"
+        return "with_med"
+
+    IDENT = {
+        "data year": "data_year",
+        "utility number": "utility_number",
+        "utility name": "utility_name",
+        "state": "state",
+        "ownership": "ownership",
+    }
 
     names: list[str] = []
-    for i in range(head.shape[1]):
-        m = str(metric.iloc[i]).strip()
-        if m.lower() in ("nan", ""):
+    seen: dict[tuple[str, str], int] = {}
+    for i, text in enumerate(stacked):
+        leaf = str(head.iloc[hdr].iloc[i]).strip().lower().split("\n")[0]
+        if leaf in IDENT:
+            names.append(IDENT[leaf])
+            continue
+        metric = metric_of(text)
+        if metric is None:
             names.append(f"col_{i}")
             continue
-        base = m.split("(")[0].strip().lower().replace(" ", "_").replace(".", "")
-        if base in ("data_year", "utility_number", "utility_name", "state", "ownership"):
-            names.append(base)
-            continue
-        std = str(standard.iloc[i]).strip().lower().replace(" ", "_")
-        std = "ieee" if std.startswith("ieee") else "other"
-        block = _MED_LABEL.get(str(med.iloc[i]).strip().lower(), "")
-        if base.startswith("caidi_w"):  # "CAIDI With MED" / "CAIDI Without MED"
-            block = "with_med" if "with_med" == base[6:] else "without_med"
-            base = "caidi"
-        names.append("__".join(p for p in (std, block, base) if p))
+        block = med_of(text) if metric in ("saidi", "saifi", "caidi") else ""
+        key = (metric, block)
+        seen[key] = seen.get(key, 0) + 1
+        std = "ieee" if seen[key] == 1 else "other"
+        names.append("__".join(p for p in (std, block, metric) if p))
 
-    df = pd.read_excel(io.BytesIO(blob), header=None, skiprows=3, names=names)
+    df = pd.read_excel(io.BytesIO(blob), header=None, skiprows=hdr + 1, names=names)
+    if "utility_number" not in df.columns:
+        return pd.DataFrame()
     df = df[pd.to_numeric(df["utility_number"], errors="coerce").notna()].copy()
 
     # Non-reporting utilities enter a literal "." rather than leaving the cell
@@ -329,10 +379,12 @@ def load_sales(blob: bytes, year: int) -> pd.DataFrame:
     requires this file (which knows ownership but not counties) joined to the
     service territory file (which knows counties but not ownership).
     """
-    head = pd.read_excel(io.BytesIO(blob), header=None, nrows=3)
-    sector = head.iloc[0].ffill()
-    field = head.iloc[1]
-    metric = head.iloc[2]
+    hdr = _find_header(blob)
+    head = pd.read_excel(io.BytesIO(blob), header=None, nrows=hdr + 1)
+    blank = pd.Series([np.nan] * head.shape[1])
+    sector = (head.iloc[hdr - 2] if hdr >= 2 else blank).ffill()
+    field = head.iloc[hdr - 1] if hdr >= 1 else blank
+    metric = head.iloc[hdr]
 
     names: list[str] = []
     for i in range(head.shape[1]):
@@ -347,7 +399,9 @@ def load_sales(blob: bytes, year: int) -> pd.DataFrame:
         else:
             names.append(f"col_{i}")
 
-    df = pd.read_excel(io.BytesIO(blob), header=None, skiprows=3, names=names)
+    df = pd.read_excel(io.BytesIO(blob), header=None, skiprows=hdr + 1, names=names)
+    if "utility_number" not in df.columns:
+        return pd.DataFrame()
     df = df[pd.to_numeric(df["utility_number"], errors="coerce").notna()].copy()
     df["utility_id"] = pd.to_numeric(df["utility_number"]).astype(int)
     df["year"] = year
