@@ -1,0 +1,47 @@
+{
+  "run_at": "2026-09-02T20:48:08Z",
+  "reps": 40,
+  "episodes_per_rep": 400,
+  "events_per_rep": 1614,
+  "planted_hazard_ratio": 0.85,
+  "grid_hours": 0.25,
+  "structure": {
+    "within_episode_income_variance_share": 0.393,
+    "right_censor_rate": 0.0024,
+    "utility_frailty_sd": 0.3
+  },
+  "stratified_cox_continuous": {
+    "n_reps": 40,
+    "mean": 0.8185,
+    "target": 0.85,
+    "bias": -0.0315,
+    "bias_pct": -3.7,
+    "sd": 0.0859
+  },
+  "stratified_cox_gridded": {
+    "n_reps": 40,
+    "mean": 0.8263,
+    "target": 0.85,
+    "bias": -0.0237,
+    "bias_pct": -2.78,
+    "sd": 0.0784
+  },
+  "unstratified_cox_gridded": {
+    "n_reps": 40,
+    "mean": 0.8517,
+    "target": 0.85,
+    "bias": 0.0017,
+    "bias_pct": 0.2,
+    "sd": 0.0613
+  },
+  "fine_gray_gridded": {
+    "n_reps": 40,
+    "mean": 0.9177,
+    "target": 0.85,
+    "bias": 0.0677,
+    "bias_pct": 7.96,
+    "sd": 0.0574
+  },
+  "ci_coverage_continuous": 0.875,
+  "ci_coverage_gridded": 0.9
+}

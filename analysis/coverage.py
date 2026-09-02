@@ -76,6 +76,76 @@ def load_frames() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     return presence, cov, mix
 
 
+# Superseded geographies, and what they became. Presence recorded under an old
+# code has to be credited to the modern county or the modern county looks
+# unwatched.
+#
+# Connecticut: the eight counties were replaced by nine planning regions in
+# 2022. EAGLE-I reported under the old counties until June 2025 and under the
+# planning regions after, and the two do not nest -- planning regions are
+# different groupings of the same towns. EAGLE-I covered Connecticut statewide
+# throughout, so a planning region is credited with any month in which any
+# Connecticut code appeared. That is an approximation and it is the right one
+# here: the alternative, a population-weighted town-level split, would change
+# nothing, because every old county reports in essentially every month.
+#
+# Alaska: Valdez-Cordova (02261) was split into Chugach (02063) and Copper
+# River (02066) effective 2019; Wade Hampton (02270) became Kusilvak (02158)
+# in 2015.
+CT_OLD = [f"090{n:02d}" for n in range(1, 16, 2)]
+CT_NEW = [f"091{n}0" for n in range(1, 10)]
+
+SUPERSEDED: dict[str, list[str]] = {
+    **{new: CT_OLD for new in CT_NEW},
+    "02063": ["02261"],
+    "02066": ["02261"],
+    "02158": ["02270"],
+    "02198": ["02201"],
+    "02275": ["02280"],
+    "02105": ["02232"],
+    "02230": ["02232"],
+}
+
+
+def reconcile_geography(con: duckdb.DuckDBPyConnection, presence: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Credit each modern county with months observed under its old codes.
+
+    Without this, Connecticut's nine planning regions carry 8 months of the
+    134-month panel -- the months since EAGLE-I switched codes -- when the
+    state was in fact observed for 124 to 127 of them under the old county
+    codes. That is a naive FIPS join producing a silently wrong answer, which
+    is precisely the failure FINDINGS section 7 warned about.
+    """
+    months = con.execute(
+        "SELECT fips, CAST(year AS INTEGER) * 100 + month AS ym FROM county_month_presence"
+    ).df()
+    by_fips = months.groupby("fips")["ym"].apply(set).to_dict()
+
+    changed = []
+    presence = presence.set_index("fips")
+    for new, olds in SUPERSEDED.items():
+        union = set(by_fips.get(new, set()))
+        for old in olds:
+            union |= by_fips.get(old, set())
+        if not union:
+            continue
+        before = int(presence.at[new, "months_present"]) if new in presence.index else 0
+        after = len(union)
+        if after > before:
+            if new not in presence.index:
+                continue
+            presence.at[new, "months_present"] = after
+            changed.append(
+                {"fips": new, "months_before": before, "months_after": after,
+                 "credited_from": olds}
+            )
+    presence = presence.reset_index()
+    return presence, {
+        "counties_reconciled": len(changed),
+        "detail": changed[:20],
+    }
+
+
 def build_panel(presence: pd.DataFrame, cov: pd.DataFrame, mix: pd.DataFrame) -> pd.DataFrame:
     """One row per county in the Census universe, observed or not.
 
@@ -406,6 +476,9 @@ def collection_gaps() -> dict:
 
 def main() -> int:
     presence, cov, mix = load_frames()
+    con = duckdb.connect(str(DB), read_only=True)
+    presence, geo_fix = reconcile_geography(con, presence)
+    con.close()
     panel = build_panel(presence, cov, mix)
 
     span = presence.attrs["span"]
@@ -420,6 +493,7 @@ def main() -> int:
                 "A county absent here may appear in a year not yet ingested."
             ),
         },
+        "geography_reconciliation": geo_fix,
         "universe": universe_summary(panel),
         "observed_vs_missing": contrast(panel),
         "mechanism_model": mechanism_model(panel),

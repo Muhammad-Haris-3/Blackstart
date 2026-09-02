@@ -1,0 +1,38 @@
+{
+  "files": {
+    "coverage.json": 186.9,
+    "counties.geo.json": 2689.6,
+    "counties.topo.json": 1120.9
+  },
+  "meta": {
+    "panel_months": 134,
+    "panel_start": "2014-11-01",
+    "panel_end": "2025-12-31",
+    "counties": 3144,
+    "never_observed": 50,
+    "under_75pct": 474,
+    "population_under_75pct": 20153987,
+    "median_share": 0.9701,
+    "income_quartile_cuts": [
+      52476,
+      60833,
+      70598
+    ],
+    "counties_missing_ownership": 22,
+    "note": "share is the fraction of the 134-month EAGLE-I panel in which the county appears at all. Nulls mean the value could not be resolved and must not be rendered as zero.",
+    "sources": "ORNL EAGLE-I; EIA-861; US Census SAIPE/PEP; USDA ERS",
+    "generated": "2026-09-02T20:44:51Z",
+    "observed_counties": 3094
+  },
+  "fields": [
+    "share",
+    "months",
+    "income",
+    "noniou",
+    "pop",
+    "rucc",
+    "st",
+    "name"
+  ],
+  "geometry_counties": 3144
+}
