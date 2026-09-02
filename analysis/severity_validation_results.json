@@ -1,0 +1,270 @@
+{
+  "run_at": "2026-09-02T19:55:55Z",
+  "pairs": 7317,
+  "years": [
+    2020
+  ],
+  "note": "ERA5 daily maximum 10m wind gust against Storm Events reported gust for the same county and day. Measured and estimated reports are never pooled: validating a physical model against an eyeball estimate tests the eyeball.",
+  "by_magnitude_type": {
+    "EG (estimated gust)": {
+      "era5_column": "era5_gust_ms",
+      "n": 4754,
+      "reported_mean_ms": 26.79,
+      "era5_mean_ms": 16.94,
+      "mean_bias_ms": -9.85,
+      "median_ratio_era5_over_reported": 0.612,
+      "pearson_r": -0.0065,
+      "pearson_p": 0.6541700123045934,
+      "spearman_rho": -0.0131,
+      "spearman_p": 0.36816906335582666,
+      "pct_era5_below_reported": 91.8
+    },
+    "ES (estimated sustained)": {
+      "n": 2,
+      "note": "too few to report"
+    },
+    "MG (measured gust)": {
+      "era5_column": "era5_gust_ms",
+      "n": 2445,
+      "reported_mean_ms": 29.5,
+      "era5_mean_ms": 18.24,
+      "mean_bias_ms": -11.26,
+      "median_ratio_era5_over_reported": 0.616,
+      "pearson_r": -0.0192,
+      "pearson_p": 0.3423021061296595,
+      "spearman_rho": -0.011,
+      "spearman_p": 0.5868065991793944,
+      "pct_era5_below_reported": 95.6
+    },
+    "MS (measured sustained)": {
+      "era5_column": "era5_gust_ms",
+      "n": 116,
+      "reported_mean_ms": 19.77,
+      "era5_mean_ms": 21.09,
+      "mean_bias_ms": 1.32,
+      "median_ratio_era5_over_reported": 1.103,
+      "pearson_r": 0.4552,
+      "pearson_p": 2.847030128935844e-07,
+      "spearman_rho": 0.417,
+      "spearman_p": 3.2185003967811435e-06,
+      "pct_era5_below_reported": 33.6
+    }
+  },
+  "measured_only_by_event_type": {
+    "High Wind": {
+      "era5_column": "era5_gust_ms",
+      "n": 1448,
+      "reported_mean_ms": 29.57,
+      "era5_mean_ms": 19.43,
+      "mean_bias_ms": -10.14,
+      "median_ratio_era5_over_reported": 0.674,
+      "pearson_r": -0.1508,
+      "pearson_p": 8.046235179312375e-09,
+      "spearman_rho": -0.1808,
+      "spearman_p": 4.196167649210648e-12,
+      "pct_era5_below_reported": 91.7
+    },
+    "Strong Wind": {
+      "era5_column": "era5_gust_ms",
+      "n": 104,
+      "reported_mean_ms": 21.44,
+      "era5_mean_ms": 20.49,
+      "mean_bias_ms": -0.95,
+      "median_ratio_era5_over_reported": 0.933,
+      "pearson_r": 0.071,
+      "pearson_p": 0.47387655559858927,
+      "spearman_rho": 0.1269,
+      "spearman_p": 0.19936675718471908,
+      "pct_era5_below_reported": 66.3
+    },
+    "Thunderstorm Wind": {
+      "era5_column": "era5_gust_ms",
+      "n": 1009,
+      "reported_mean_ms": 29.11,
+      "era5_mean_ms": 16.63,
+      "mean_bias_ms": -12.48,
+      "median_ratio_era5_over_reported": 0.536,
+      "pearson_r": 0.1567,
+      "pearson_p": 5.662690778470744e-07,
+      "spearman_rho": 0.1779,
+      "spearman_p": 1.2735923996287917e-08,
+      "pct_era5_below_reported": 97.1
+    }
+  },
+  "measured_only_by_event_type_cellmax": {
+    "High Wind": {
+      "era5_column": "era5_gust_cellmax_ms",
+      "n": 1448,
+      "reported_mean_ms": 29.57,
+      "era5_mean_ms": 22.88,
+      "mean_bias_ms": -6.69,
+      "median_ratio_era5_over_reported": 0.792,
+      "pearson_r": -0.0314,
+      "pearson_p": 0.23241091072900913,
+      "spearman_rho": -0.0547,
+      "spearman_p": 0.0373959108310318,
+      "pct_era5_below_reported": 83.6
+    },
+    "Strong Wind": {
+      "era5_column": "era5_gust_cellmax_ms",
+      "n": 104,
+      "reported_mean_ms": 21.44,
+      "era5_mean_ms": 23.04,
+      "mean_bias_ms": 1.6,
+      "median_ratio_era5_over_reported": 1.06,
+      "pearson_r": 0.2627,
+      "pearson_p": 0.007061403515741161,
+      "spearman_rho": 0.2911,
+      "spearman_p": 0.0027132161883956416,
+      "pct_era5_below_reported": 34.6
+    },
+    "Thunderstorm Wind": {
+      "era5_column": "era5_gust_cellmax_ms",
+      "n": 1009,
+      "reported_mean_ms": 29.11,
+      "era5_mean_ms": 18.47,
+      "mean_bias_ms": -10.64,
+      "median_ratio_era5_over_reported": 0.601,
+      "pearson_r": 0.1726,
+      "pearson_p": 3.443511002197735e-08,
+      "spearman_rho": 0.1828,
+      "spearman_p": 4.956540674192336e-09,
+      "pct_era5_below_reported": 92.4
+    }
+  },
+  "measured_overall_cellmax": {
+    "era5_column": "era5_gust_cellmax_ms",
+    "n": 2561,
+    "reported_mean_ms": 29.06,
+    "era5_mean_ms": 21.15,
+    "mean_bias_ms": -7.91,
+    "median_ratio_era5_over_reported": 0.745,
+    "pearson_r": 0.0345,
+    "pearson_p": 0.08075339284449408,
+    "spearman_rho": 0.029,
+    "spearman_p": 0.14265446016270492,
+    "pct_era5_below_reported": 85.1
+  },
+  "measured_overall": {
+    "era5_column": "era5_gust_ms",
+    "n": 2561,
+    "reported_mean_ms": 29.06,
+    "era5_mean_ms": 18.37,
+    "mean_bias_ms": -10.69,
+    "median_ratio_era5_over_reported": 0.63,
+    "pearson_r": -0.0536,
+    "pearson_p": 0.006617245976339498,
+    "spearman_rho": -0.0495,
+    "spearman_p": 0.012306969078867793,
+    "pct_era5_below_reported": 92.8
+  },
+  "estimated_overall": {
+    "era5_column": "era5_gust_ms",
+    "n": 4756,
+    "reported_mean_ms": 26.8,
+    "era5_mean_ms": 16.95,
+    "mean_bias_ms": -9.85,
+    "median_ratio_era5_over_reported": 0.612,
+    "pearson_r": -0.0048,
+    "pearson_p": 0.7395200031230067,
+    "spearman_rho": -0.012,
+    "spearman_p": 0.40614013823801964,
+    "pct_era5_below_reported": 91.8
+  },
+  "measured_by_intensity_band": [
+    {
+      "band": "<40kt",
+      "n": 130,
+      "reported_mean_ms": 19.08,
+      "era5_mean_ms": 20.02,
+      "median_ratio": 1.03,
+      "era5_cellmax_mean_ms": 22.61,
+      "median_ratio_cellmax": 1.188
+    },
+    {
+      "band": "40-50kt",
+      "n": 346,
+      "reported_mean_ms": 24.95,
+      "era5_mean_ms": 18.58,
+      "median_ratio": 0.762,
+      "era5_cellmax_mean_ms": 20.81,
+      "median_ratio_cellmax": 0.88
+    },
+    {
+      "band": "50-60kt",
+      "n": 1467,
+      "reported_mean_ms": 28.06,
+      "era5_mean_ms": 18.25,
+      "median_ratio": 0.654,
+      "era5_cellmax_mean_ms": 20.86,
+      "median_ratio_cellmax": 0.763
+    },
+    {
+      "band": "60-70kt",
+      "n": 443,
+      "reported_mean_ms": 33.24,
+      "era5_mean_ms": 18.47,
+      "median_ratio": 0.545,
+      "era5_cellmax_mean_ms": 21.67,
+      "median_ratio_cellmax": 0.658
+    },
+    {
+      "band": "70kt+",
+      "n": 175,
+      "reported_mean_ms": 42.42,
+      "era5_mean_ms": 17.48,
+      "median_ratio": 0.407,
+      "era5_cellmax_mean_ms": 21.81,
+      "median_ratio_cellmax": 0.513
+    }
+  ],
+  "discrimination": {
+    "by_month": {
+      "1": {
+        "county_days": 96627,
+        "storm_days": 1022,
+        "storm_mean_ms": 21.25,
+        "calm_mean_ms": 10.97,
+        "auc": 0.9485,
+        "cohens_d": 2.432,
+        "p_value": 0.0
+      },
+      "2": {
+        "county_days": 90393,
+        "storm_days": 559,
+        "storm_mean_ms": 20.29,
+        "calm_mean_ms": 11.36,
+        "auc": 0.9256,
+        "cohens_d": 2.143,
+        "p_value": 6.624343448570318e-265
+      },
+      "6": {
+        "county_days": 93510,
+        "storm_days": 2110,
+        "storm_mean_ms": 14.22,
+        "calm_mean_ms": 10.86,
+        "auc": 0.6856,
+        "cohens_d": 0.745,
+        "p_value": 1.0837109342052099e-187
+      }
+    },
+    "overall": {
+      "county_days": 280530,
+      "storm_days": 3691,
+      "storm_mean_ms": 17.09,
+      "calm_mean_ms": 11.06,
+      "auc": 0.788,
+      "cohens_d": 1.206,
+      "p_value": 0.0
+    },
+    "county_relative_percentile": {
+      "county_days": 280530,
+      "storm_days": 3691,
+      "storm_mean_ms": 0.78,
+      "calm_mean_ms": 0.5,
+      "auc": 0.7778,
+      "cohens_d": 1.003,
+      "p_value": 0.0
+    }
+  }
+}

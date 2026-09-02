@@ -258,3 +258,88 @@ peaking above 5% of county customers, and the tail beyond three days grows from
 0.26% to 1.42%, so the floor is populated mostly by small blue-sky events that
 the storm join in §4 is expected to remove. **That expectation is stated here
 in advance and will be reported as met or not met**, rather than assumed.
+
+*Outcome: met. After the join the floor falls to 7.86% and median restoration
+rises from 1.0 h to 1.5 h, p90 from 5.0 h to 11.25 h.*
+
+---
+
+## Amendment 3 — 2026-09-03 — ERA5 detects storms but cannot rank them
+
+§4 specified severity from "reanalysis wind gust and ice accretion", on the
+grounds that Storm Events `MAGNITUDE` is populated on under half of events and
+is a report rather than a measurement. That reasoning stands. It was not a
+licence to use ERA5 unchecked, and checking it changed the specification.
+
+**What was measured.** ERA5 daily maximum 10 m gust, area-weighted onto
+counties, against Storm Events reported gusts for the same county-day.
+Measured reports (`MG`) and estimated reports (`EG`) are never pooled: 176,658
+of the land wind reports are somebody's estimate and only ~69,000 are
+anemometer readings, and validating a physical model against an eyeball tests
+the eyeball. January, February and June 2020; 280,530 county-days.
+
+**Finding 1 — ERA5 cannot rank intensity among reported storms.** Against
+measured gusts, n = 2,561: Pearson r = −0.054, Spearman ρ = −0.050. Binned by
+reported intensity the relationship is not merely flat, it is inverted:
+
+| Reported | n | ERA5 mean | Ratio |
+|---|---:|---:|---:|
+| <40 kt | 130 | 20.0 m/s | 1.03 |
+| 50–60 kt | 1,467 | 18.2 | 0.65 |
+| 70 kt+ | 175 | **17.5** | **0.41** |
+
+Reported intensity rises 122% across those bands; ERA5 falls 13%. The
+prior hypothesis — that ERA5 would handle synoptic High Wind well and
+convective Thunderstorm Wind badly — was **wrong in this test**: High Wind is
+the worse of the two (r = −0.151 against +0.157).
+
+The physical reading is that reported magnitude is a *point* extreme, and the
+more extreme it is the smaller the structure producing it, so a 28 km cell
+averages away more of exactly the events that report highest. Using ERA5 as a
+continuous intensity control would therefore control *hardest* for the mildest
+events and *least* for the most damaging.
+
+**Finding 2 — ERA5 detects storm days extremely well, and best where it
+matters most.** Against every county-day, storm and calm alike:
+
+| Period | County-days | Storm mean | Calm mean | AUC | Cohen's d |
+|---|---:|---:|---:|---:|---:|
+| January 2020 | 96,627 | 21.25 m/s | 10.97 | **0.949** | **2.43** |
+| February 2020 | 90,393 | 20.29 | 11.36 | **0.926** | 2.14 |
+| June 2020 | 93,510 | 14.22 | 10.86 | 0.686 | 0.74 |
+| All three | 280,530 | 17.09 | 11.06 | 0.788 | 1.21 |
+
+A 28 km cell resolves a 500 km winter system and cannot resolve a 5 km
+thunderstorm outflow, and the numbers say exactly that. The seasons where ERA5
+is strongest are the ice and wind events that produce multi-day restorations —
+the outcomes this project is about.
+
+**What changes in the specification:**
+
+1. Severity enters the model as an **ordinal band of the county-relative
+   percentile** of daily maximum gust, not as a continuous m/s value. A 15 m/s
+   gust is routine in Wyoming and remarkable in Alabama; the percentile form
+   retains almost all the discrimination (AUC 0.778 against 0.788) while
+   removing that confound.
+2. Severity is **interacted with storm class** (convective vs synoptic, from
+   the Storm Events event type). The measurement quality differs by a factor of
+   three in effect size between them, and treating them as one variable applies
+   summer's poor measurement to winter's good one.
+3. **Measured `MG` magnitude is added as a complementary control** where
+   available. It is near-orthogonal to ERA5, so it carries the point-extreme
+   information ERA5 structurally cannot.
+4. **No claim will be made that severity is fully controlled for convective
+   events.** The residual confounding is stated as a limitation in the
+   headline, and a sensitivity analysis restricted to synoptic-season events
+   (November–March), where AUC is 0.93–0.95, is added as a robustness check.
+
+**What does not change:** the estimand, the sample, the primary parameter set,
+the storm-join windows, the outcome, or the decision thresholds. The primary
+design already carries **storm-episode fixed effects**, so counties are
+compared within the same storm and much of the between-storm severity variation
+is absorbed regardless.
+
+**Caveat on the caveat:** this is three months of one year. The full-panel
+fetch will re-run this validation across all twelve years and all seasons
+before M3 fits anything, and if the seasonal pattern does not replicate, this
+amendment is revised again.

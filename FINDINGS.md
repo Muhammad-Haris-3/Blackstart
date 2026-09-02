@@ -453,7 +453,90 @@ contemporaneous rather than a 2022 snapshot. It is worth checking MCC against.
 
 ---
 
-## 13. The storm panel
+## 13. ERA5 knows a storm happened; it does not know how bad it was
+
+`analysis/severity_validation.py`
+
+The pre-registration takes severity from reanalysis rather than from Storm
+Events' self-reported `MAGNITUDE`. A probe over Iowa on 2020-08-10 — the
+Midwest derecho — returned an ERA5 daily maximum gust of **53 km/h** against
+measured gusts above 200. That prompted a proper check before anything was
+fitted on it.
+
+**Measured and estimated reports are never pooled.** Storm Events records
+`MAGNITUDE_TYPE`: `MG` is an anemometer reading, `EG` is somebody's estimate.
+176,658 land wind reports are estimates and only about 69,000 are measurements.
+Validating a physical model against an eyeball is a test of the eyeball.
+
+### It cannot rank intensity — and the failure is inverted
+
+Against measured gusts, January/February/June 2020, n = 2,561: Pearson
+**r = −0.054**, Spearman **ρ = −0.050**.
+
+| Reported | n | ERA5 mean | Ratio |
+|---|---:|---:|---:|
+| <40 kt | 130 | 20.0 m/s | 1.03 |
+| 40–50 kt | 346 | 18.6 | 0.76 |
+| 50–60 kt | 1,467 | 18.2 | 0.65 |
+| 60–70 kt | 443 | 18.5 | 0.55 |
+| **70 kt+** | 175 | **17.5** | **0.41** |
+
+Reported intensity rises **122%** across those bands. ERA5 **falls 13%**.
+
+Two things were ruled out before blaming ERA5. Switching from an area-weighted
+county mean to the county's maximum grid cell — a fairer comparison to a point
+report — moved r from −0.054 to +0.035. Not the aggregation. And the prior
+hypothesis, that ERA5 would handle synoptic High Wind well and convective
+Thunderstorm Wind badly, was **wrong**: High Wind is the worse of the two
+(r = −0.151 against +0.157).
+
+The physical reading is that a reported magnitude is a *point* extreme, and the
+more extreme it is the smaller the structure producing it — so a 28 km cell
+averages away most of exactly the events that report highest.
+
+### But it detects storm days, and best where it matters most
+
+The pre-registration does not ask severity to rank storms. It asks it to
+*control* for whether the weather was bad. Measured against every county-day,
+storm and calm alike:
+
+| Period | County-days | Storm mean | Calm mean | AUC | Cohen's d |
+|---|---:|---:|---:|---:|---:|
+| January 2020 | 96,627 | 21.25 m/s | 10.97 | **0.949** | **2.43** |
+| February 2020 | 90,393 | 20.29 | 11.36 | **0.926** | 2.14 |
+| June 2020 | 93,510 | 14.22 | 10.86 | 0.686 | 0.74 |
+| All three | 280,530 | 17.09 | 11.06 | 0.788 | 1.21 |
+
+A 28 km cell resolves a 500 km winter system and cannot resolve a 5 km
+thunderstorm outflow, and the numbers say precisely that. **The seasons where
+ERA5 is strongest are the ice and wind events that cause multi-day
+restorations** — which is the population this project exists to study.
+
+Ranking each county-day within its own county's distribution keeps almost all
+of that discrimination (AUC 0.778 vs 0.788) while removing the problem that
+15 m/s is routine in Wyoming and remarkable in Alabama.
+
+**Consequence:** [Amendment 3](PREREGISTRATION.md). Severity enters as an
+ordinal county-relative percentile interacted with storm class, measured `MG`
+magnitude is added as a complementary control, and no claim is made that
+convective severity is fully controlled.
+
+### A note on what this cost
+
+Testing this required three months of ERA5, not the full panel. Had the
+validation run after the full fetch, it would have consumed roughly nineteen
+hours of queue time to reach the same conclusion.
+
+Also measured, and contrary to expectation: **per-year CDS requests are slower
+than per-month ones**, because the daily-statistics product is derived on
+demand from the underlying hourly fields, so server cost scales with the period
+requested and queue position is not the binding constraint. One month, one
+variable, CONUS: **8m 24s**. One year, same variable: **still queued after 25
+minutes**. The fetcher was reverted to monthly.
+
+---
+
+## 14. The storm panel
 
 `ingest/storms.py`
 

@@ -150,13 +150,20 @@ def build_overlay(counties, area_key: str):
 
 def fetch_year(client, area_key: str, year: int, variable: str,
                statistic: str) -> Path:
-    """One request per year rather than per month.
+    """One request per year. Kept, but not the default -- it is slower.
 
-    The daily-statistics product is small enough that a whole year of one
-    variable over CONUS is tens of megabytes. Requesting it monthly would mean
-    396 separate jobs for the full panel, and on a free CDS account the binding
-    cost is queue position, not bytes. Twelve months in one request is one
-    queue wait instead of twelve.
+    The reasoning for it was that a free CDS account is limited by queue
+    position rather than bytes, so twelve months in one request should be one
+    wait instead of twelve. Measured, that is wrong. This product is *derived*:
+    a daily maximum is computed on demand from the 8,760 underlying hourly
+    fields, so the server-side cost scales with the period requested, and the
+    queue is not the binding constraint.
+
+        one month, one variable, CONUS   succeeded in 8m 24s
+        one year,  one variable, CONUS   still queued after 25 minutes
+
+    Monthly requests are therefore the default. Retained here because a small
+    multi-month request is still useful for backfilling a gap.
     """
     RAW.mkdir(parents=True, exist_ok=True)
     tag = f"{area_key}_{year}_{statistic}_{variable[:24]}"
@@ -227,7 +234,18 @@ def aggregate(path: Path, weights: pd.DataFrame, column: str) -> pd.DataFrame:
     m["wv"] = m["value"] * m["weight"]
     out = (
         m.groupby(["fips", "day"], as_index=False)
-        .agg(**{column: ("wv", "sum"), "_w": ("weight", "sum")})
+        .agg(
+            **{
+                column: ("wv", "sum"),
+                "_w": ("weight", "sum"),
+                # The county maximum over intersecting cells, kept alongside the
+                # area-weighted mean. These answer different questions and the
+                # difference is not cosmetic: Storm Events records the worst
+                # gust reported anywhere in a county, so validating against a
+                # county *mean* measures the smoothing, not the reanalysis.
+                f"{column}_cellmax": ("value", "max"),
+            }
+        )
     )
     # Renormalise where a county pokes outside the fetch box.
     out[column] = out[column] / out["_w"].replace(0, np.nan)
@@ -296,9 +314,10 @@ def main() -> int:
         parts = []
         for area in args.areas:
             for year in years:
-                path = fetch_year(client, area, year, variable, statistic)
-                print(f"  aggregating {path.name} ...", flush=True)
-                parts.append(aggregate(path, weights[area], column))
+                for month in range(1, 13):
+                    path = fetch_month(client, area, year, month, variable, statistic)
+                    print(f"  aggregating {path.name} ...", flush=True)
+                    parts.append(aggregate(path, weights[area], column))
         if parts:
             gust = pd.concat(parts, ignore_index=True)
             gust = gust.groupby(["fips", "day"], as_index=False).max()
