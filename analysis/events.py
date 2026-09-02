@@ -349,10 +349,13 @@ def main() -> int:
     if "sweep_spread" in results:
         s = results["sweep_spread"]
         print(
-            f"\n  across 27 defensible parameter sets: events range "
-            f"{s['events_min']:,}-{s['events_max']:,} ({s['events_ratio']}x), "
-            f"median duration {s['median_hours_min']}-{s['median_hours_max']}h "
-            f"({s['median_hours_ratio']}x)"
+            f"\n  across 27 defensible parameter sets:\n"
+            f"    events         {s['events_min']:,} - {s['events_max']:,} "
+            f"({s['events_ratio']}x)\n"
+            f"    median span    {s['median_span_hours_min']} - "
+            f"{s['median_span_hours_max']}h ({s['median_span_hours_ratio']}x)\n"
+            f"    median restore {s['median_restore_hours_min']} - "
+            f"{s['median_restore_hours_max']}h ({s['median_restore_hours_ratio']}x)"
         )
     print(f"\nresults -> {OUT.relative_to(ROOT)}")
     return 0

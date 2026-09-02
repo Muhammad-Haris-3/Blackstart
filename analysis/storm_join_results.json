@@ -1,0 +1,106 @@
+{
+  "run_at": "2026-09-02T18:58:34Z",
+  "windows": {
+    "primary_6_24": {
+      "hours_before": 6,
+      "hours_after": 24
+    },
+    "tight_3_12": {
+      "hours_before": 3,
+      "hours_after": 12
+    },
+    "loose_12_48": {
+      "hours_before": 12,
+      "hours_after": 48
+    }
+  },
+  "primary": "primary_6_24 / std",
+  "matches": {
+    "primary_6_24__std": {
+      "matched_events": 263118,
+      "pct_of_eligible": 21.2,
+      "counties": 2996,
+      "episodes": 51538,
+      "median_restore_hours": 1.5,
+      "p90_restore_hours": 11.25,
+      "p99_restore_hours": 72.5,
+      "pct_at_grid_floor": 7.86,
+      "pct_multiply_matched": 11.71,
+      "total_customer_hours": 6138801234.75,
+      "seconds": 3.0
+    },
+    "primary_6_24__dst": {
+      "matched_events": 262908,
+      "pct_of_eligible": 21.18,
+      "counties": 2995,
+      "episodes": 51549,
+      "median_restore_hours": 1.5,
+      "p90_restore_hours": 11.25,
+      "p99_restore_hours": 72.25,
+      "pct_at_grid_floor": 7.86,
+      "pct_multiply_matched": 11.64,
+      "total_customer_hours": 6113222456.25,
+      "seconds": 3.0
+    },
+    "tight_3_12__std": {
+      "matched_events": 237276,
+      "pct_of_eligible": 19.12,
+      "counties": 2994,
+      "episodes": 48327,
+      "median_restore_hours": 1.5,
+      "p90_restore_hours": 12.25,
+      "p99_restore_hours": 73.5,
+      "pct_at_grid_floor": 7.67,
+      "pct_multiply_matched": 9.61,
+      "total_customer_hours": 5596027539.75,
+      "seconds": 3.1
+    },
+    "tight_3_12__dst": {
+      "matched_events": 237094,
+      "pct_of_eligible": 19.1,
+      "counties": 2994,
+      "episodes": 48365,
+      "median_restore_hours": 1.5,
+      "p90_restore_hours": 12.25,
+      "p99_restore_hours": 73.25,
+      "pct_at_grid_floor": 7.7,
+      "pct_multiply_matched": 9.6,
+      "total_customer_hours": 5575328357.0,
+      "seconds": 2.9
+    },
+    "loose_12_48__std": {
+      "matched_events": 298860,
+      "pct_of_eligible": 24.08,
+      "counties": 2997,
+      "episodes": 55250,
+      "median_restore_hours": 1.25,
+      "p90_restore_hours": 10.0,
+      "p99_restore_hours": 69.0,
+      "pct_at_grid_floor": 8.0,
+      "pct_multiply_matched": 15.42,
+      "total_customer_hours": 6327194852.25,
+      "seconds": 3.6
+    },
+    "loose_12_48__dst": {
+      "matched_events": 298744,
+      "pct_of_eligible": 24.07,
+      "counties": 2997,
+      "episodes": 55213,
+      "median_restore_hours": 1.25,
+      "p90_restore_hours": 10.0,
+      "p99_restore_hours": 69.0,
+      "pct_at_grid_floor": 7.99,
+      "pct_multiply_matched": 15.39,
+      "total_customer_hours": 6327440577.75,
+      "seconds": 4.3
+    }
+  },
+  "amendment_2_check": {
+    "prediction": "the storm join thins the mass of events at the 15-minute floor",
+    "floor_pct_before_join": 8.16,
+    "floor_pct_after_join": 7.86,
+    "median_restore_before": 1.0,
+    "median_restore_after": 1.5,
+    "met": true
+  }
+}
