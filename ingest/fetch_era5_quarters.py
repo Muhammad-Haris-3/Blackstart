@@ -133,9 +133,23 @@ def main() -> int:
     print(f"{args.field}: {len(todo)} quarters, budget "
           f"{'none' if not budget else f'{args.budget_minutes:.0f} min'}", flush=True)
 
+    # Months fetched before the shape changed still count. A quarter whose
+    # three months are all present as monthly parts is already covered, and
+    # re-requesting it would spend a queue slot to fetch data we have. For gust
+    # that is all of 2015, all of 2016 and 2017Q1 -- nine requests not made.
+    monthly = INTERIM / f"era5_{args.field}_parts"
+    have_months = (
+        {p.stem for p in monthly.glob("*.parquet")} if monthly.exists() else set()
+    )
+
     for i, (year, q) in enumerate(todo, 1):
         part = parts / f"{year}Q{q}.parquet"
         if part.exists() and part.stat().st_size > 0:
+            skipped += 1
+            continue
+        if all(f"{year}{m}" in have_months for m in QUARTERS[q]):
+            print(f"  [{i:3}/{len(todo)}] {year}Q{q} already covered by monthly parts",
+                  flush=True)
             skipped += 1
             continue
         if budget and (time.time() - started) > budget:

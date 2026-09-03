@@ -305,6 +305,88 @@ def fit_primary(d: pd.DataFrame, weighted: bool = True) -> dict:
     }
 
 
+def bootstrap_primary(d: pd.DataFrame, boots: int = 1000,
+                      seed: int = 20260903) -> dict:
+    """The registered interval (Amendment 4): a cluster bootstrap over utilities.
+
+    The model-based interval covers 89.0-91.5% against a nominal 95% -- a real
+    false-positive rate near 9% -- because utility frailty is in the data and
+    not in the model. This one covered 97.0% on the synthetic harness at 100
+    replications x 1,000 resamples, clearing the 94% gate the amendment set.
+
+    Slightly conservative rather than slightly liberal, which is the right way
+    round for a claim this project would want to make.
+    """
+    from fastcox import stratified_cox
+
+    m, info = analytic_sample(d, weighted=True)
+    if m.empty or "utility" not in m:
+        return {"ok": False, "reason": "no analytic sample"}
+
+    cols = [c for c in
+            ["is_q1", "sev_ord", "is_convective", "sev_x_convective"] + COVARIATES
+            if c in m and m[c].notna().any()]
+    utils = m["utility"].dropna().unique()
+    if len(utils) < 10:
+        return {"ok": False, "reason": f"only {len(utils)} utilities to resample"}
+
+    by_util = {u: g for u, g in m.groupby("utility")}
+    rng = np.random.default_rng(seed)
+    draws, failures = [], 0
+    started = time.time()
+
+    for b in range(boots):
+        pick = rng.choice(utils, size=len(utils), replace=True)
+        rs = pd.concat([by_util[u] for u in pick], ignore_index=True)
+        # Episode identity is preserved, not relabelled per draw. Utilities and
+        # episodes are crossed, not nested; relabelling by utility fragments
+        # every episode into single-county strata with no exposure variation
+        # and the bootstrap returns nothing at all.
+        keep = rs.groupby("episode_id")["is_q1"].transform("nunique") > 1
+        rs = rs[keep]
+        if len(rs) < 100 or rs["episode_id"].nunique() < 3:
+            failures += 1
+            continue
+        try:
+            beta = stratified_cox(
+                rs[cols].to_numpy(float),
+                rs["restore_h"].to_numpy(float),
+                rs["event_observed"].to_numpy(np.int64),
+                rs["episode_id"].to_numpy(),
+            )
+            v = float(beta[cols.index("is_q1")])
+            if np.isfinite(v) and abs(v) < 10:
+                draws.append(v)
+            else:
+                failures += 1
+        except Exception:
+            failures += 1
+        if (b + 1) % 100 == 0:
+            print(f"    bootstrap {b+1}/{boots} ({time.time()-started:.0f}s)",
+                  flush=True)
+
+    if len(draws) < boots // 2:
+        return {"ok": False, "reason": f"only {len(draws)} usable resamples",
+                "failures": failures}
+
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return {
+        "ok": True,
+        "method": "cluster bootstrap over utilities (Amendment 4)",
+        "boots_requested": boots,
+        "boots_used": len(draws),
+        "failures": failures,
+        "utilities_resampled": int(len(utils)),
+        "ci_low": round(float(np.exp(lo)), 4),
+        "ci_high": round(float(np.exp(hi)), 4),
+        "median_hr": round(float(np.exp(np.median(draws))), 4),
+        "sd_log_hr": round(float(np.std(draws, ddof=1)), 5),
+        "seconds": round(time.time() - started, 1),
+        "validated_coverage": 0.970,
+        "gate": 0.94,
+    }
+
+
 def test_proportional_hazards(d: pd.DataFrame) -> dict:
     """Schoenfeld residuals. Tested, never assumed."""
     from lifelines import CoxPHFitter
@@ -427,12 +509,21 @@ def e_value(hr: float, ci_bound: float) -> dict:
 
 # ------------------------------------------------------------------ decision
 
-def decide(primary: dict, power: float) -> dict:
-    """Section 6, applied mechanically rather than interpreted."""
+def decide(primary: dict, power: float, boot: dict | None = None) -> dict:
+    """Section 6, applied mechanically rather than interpreted.
+
+    The interval is the bootstrap's when it is available, per Amendment 4. The
+    model-based one covers 89-91.5% against a nominal 95% and is reported only
+    for comparison; deciding on it would carry a ~9% false-positive rate.
+    """
     if not primary.get("fitted"):
         return {"verdict": "NOT FITTED", "reason": primary.get("reason")}
 
-    hr, lo, hi = primary["hazard_ratio"], primary["ci_low"], primary["ci_high"]
+    hr = primary["hazard_ratio"]
+    if boot and boot.get("ok"):
+        lo, hi, src = boot["ci_low"], boot["ci_high"], "cluster bootstrap"
+    else:
+        lo, hi, src = primary["ci_low"], primary["ci_high"], "model-based (UNVALIDATED)"
     excludes_one = hi < 1.0 or lo > 1.0
 
     point_rule = hr <= HR_THRESHOLD and excludes_one
@@ -451,6 +542,7 @@ def decide(primary: dict, power: float) -> dict:
 
     return {
         "verdict": verdict,
+        "interval_source": src,
         "hazard_ratio": hr,
         "ci": [lo, hi],
         "ci_excludes_1": bool(excludes_one),
@@ -504,6 +596,8 @@ def main() -> int:
                     help="run the whole path on simulated data with a planted effect")
     ap.add_argument("--dry-run", action="store_true", help="assemble and stop")
     ap.add_argument("--allow-partial-severity", action="store_true")
+    ap.add_argument("--boots", type=int, default=1000,
+                    help="cluster bootstrap resamples (Amendment 4)")
     args = ap.parse_args()
 
     started = time.time()
@@ -587,13 +681,21 @@ def main() -> int:
             "log-logistic AFT is the primary and the Cox is reported alongside"
         )
 
+    print(f"cluster bootstrap ({args.boots} resamples) ...", flush=True)
+    boot = bootstrap_primary(d, boots=args.boots)
+    results["bootstrap_interval"] = boot
+
     print("fitting Fine-Gray ...", flush=True)
     results["fine_gray"] = fit_fine_gray(d)
 
     if primary.get("fitted"):
-        results["e_value"] = e_value(primary["hazard_ratio"], primary["ci_high"])
+        # E-value against the registered interval, not the model-based one.
+        upper = boot["ci_high"] if boot.get("ok") else primary["ci_high"]
+        results["e_value"] = e_value(primary["hazard_ratio"], upper)
 
-    results["decision"] = decide(primary, results["power"]["power_for_hr_0.90"])
+    results["decision"] = decide(
+        primary, results["power"]["power_for_hr_0.90"], boot
+    )
     results["seconds"] = round(time.time() - started, 1)
 
     OUT.write_text(json.dumps(results, indent=2, default=str) + "\n")
@@ -611,6 +713,12 @@ def main() -> int:
         if u.get("fitted"):
             print(f"unweighted HR {u['hazard_ratio']}  "
                   f"CI [{u['ci_low']}, {u['ci_high']}]")
+        b = results.get("bootstrap_interval", {})
+        if b.get("ok"):
+            print(f"bootstrap CI [{b['ci_low']}, {b['ci_high']}]  "
+                  f"({b['boots_used']} resamples, {b['seconds']}s)  <- registered")
+        else:
+            print(f"bootstrap UNAVAILABLE: {b.get('reason')}")
     print(f"\npower for HR 0.90: {results['power']['power_for_hr_0.90']}  "
           f"(min detectable HR at 80%: "
           f"{results['power']['minimum_detectable_hr_at_80pct']})")

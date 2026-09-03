@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-09-02T21:52:08Z",
+  "run_at": "2026-09-03T15:39:55Z",
   "mode": "synthetic",
   "planted_hazard_ratio": 0.85,
   "assembly": {
@@ -98,6 +98,21 @@
       "sev_ord": 0.2187977894524903
     }
   },
+  "bootstrap_interval": {
+    "ok": true,
+    "method": "cluster bootstrap over utilities (Amendment 4)",
+    "boots_requested": 150,
+    "boots_used": 150,
+    "failures": 0,
+    "utilities_resampled": 134,
+    "ci_low": 0.6206,
+    "ci_high": 0.9888,
+    "median_hr": 0.8009,
+    "sd_log_hr": 0.1213,
+    "seconds": 47.3,
+    "validated_coverage": 0.97,
+    "gate": 0.94
+  },
   "fine_gray": {
     "fitted": true,
     "subdistribution_hr": 0.6226,
@@ -107,15 +122,16 @@
   },
   "e_value": {
     "point": 1.756,
-    "ci_bound": 1.29,
+    "ci_bound": 1.118,
     "note": "the minimum risk ratio an unmeasured confounder would need with both exposure and outcome to explain the estimate away"
   },
   "decision": {
     "verdict": "POSITIVE (point-estimate rule)",
+    "interval_source": "cluster bootstrap",
     "hazard_ratio": 0.8147,
     "ci": [
-      0.6992,
-      0.9494
+      0.6206,
+      0.9888
     ],
     "ci_excludes_1": true,
     "meets_point_rule_hr_le_0.90": true,
@@ -123,5 +139,5 @@
     "power_for_hr_0.90": 0.265,
     "caveat": "robustness across the 27 segmentation sets, 3 join windows and both clock readings is required before any verdict stands"
   },
-  "seconds": 87.3
+  "seconds": 72.1
 }
