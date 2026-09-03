@@ -1,30 +1,30 @@
 {
-  "run_at": "2026-09-02T23:54:11Z",
+  "run_at": "2026-09-03T06:01:03Z",
   "planted_hazard_ratio": 0.85,
-  "reps": 3,
-  "boots_per_rep": 15,
-  "episodes_per_rep": 200,
+  "reps": 4,
+  "boots_per_rep": 50,
+  "episodes_per_rep": 400,
   "coverage_gate": 0.94,
-  "seconds": 43.6,
+  "seconds": 65.4,
   "model_based": {
-    "reps": 3,
+    "reps": 4,
     "coverage": 1.0,
     "mc_se": 0.0,
     "coverage_ci": [
       1.0,
       1.0
     ],
-    "mean_ci_width": 0.3584
+    "mean_ci_width": 0.2867
   },
   "boot_based": {
-    "reps": 3,
+    "reps": 4,
     "coverage": 1.0,
     "mc_se": 0.0,
     "coverage_ci": [
       1.0,
       1.0
     ],
-    "mean_ci_width": 0.4458
+    "mean_ci_width": 0.4387
   },
   "gate": {
     "required": 0.94,

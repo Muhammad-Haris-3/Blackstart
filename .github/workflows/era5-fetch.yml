@@ -1,0 +1,141 @@
+name: ERA5 fetch
+
+# Copernicus serves this queue, not us. A quarter takes about four minutes of
+# compute and an unpredictable wait, and there are 132 of them across three
+# fields, so the job is measured in days of wall clock and almost none of it is
+# work. That makes it a poor use of a laptop that has to stay awake and a good
+# use of a scheduled runner that does not.
+#
+# The fetcher is resumable and every run has a time budget, so a run that hits
+# the six-hour ceiling stops cleanly and the next one continues. Nothing is
+# re-downloaded.
+#
+# What deliberately does NOT run here: the 12 GB EAGLE-I archive and the 2 GB
+# DuckDB store. Neither fits a runner's disk, and the 10 GB cache ceiling rules
+# out persisting them between jobs. Those stay local.
+
+on:
+  schedule:
+    # Every six hours. Each run takes a bite and stops before the ceiling.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      field:
+        description: "Which field to fetch"
+        required: true
+        default: gust
+        type: choice
+        options: [gust, temp, precip]
+      budget_minutes:
+        description: "Stop cleanly after this many minutes"
+        required: false
+        default: "300"
+
+concurrency:
+  # Copernicus throttles per account. Two runs submitting at once split the
+  # same throughput and make the queue worse for both -- measured, not assumed:
+  # running the gust and temp loops together drove queue waits from under a
+  # minute to 15-46 minutes.
+  group: era5-fetch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    strategy:
+      # Sequential, not parallel, for the throttling reason above.
+      max-parallel: 1
+      matrix:
+        field: [gust, temp, precip]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install cdsapi xarray netCDF4 geopandas pandas pyarrow requests
+
+      # Aggregated parts are small -- a few hundred KB per quarter -- so the
+      # whole panel sits inside the cache ceiling comfortably. The raw netCDFs
+      # are NOT cached: they are an intermediate, and re-deriving a county
+      # aggregate is cheaper than storing 700 MB of grids.
+      - name: Restore fetched parts
+        uses: actions/cache/restore@v4
+        with:
+          path: data/interim/era5_${{ matrix.field }}_quarters
+          key: era5-${{ matrix.field }}-parts-${{ github.run_id }}
+          restore-keys: |
+            era5-${{ matrix.field }}-parts-
+
+      - name: Restore county overlay
+        uses: actions/cache/restore@v4
+        with:
+          path: data/interim/era5_weights_conus.parquet
+          key: era5-overlay-v1
+
+      - name: Write CDS credentials
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+        run: |
+          if [ -z "$CDSAPI_KEY" ]; then
+            echo "::error::CDSAPI_KEY secret is not set."
+            echo "Add it at Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          printf 'url: https://cds.climate.copernicus.eu/api\nkey: %s\n' \
+            "$CDSAPI_KEY" > "$HOME/.cdsapirc"
+          chmod 600 "$HOME/.cdsapirc"
+
+      - name: Fetch quarters
+        working-directory: ingest
+        run: |
+          python fetch_era5_quarters.py \
+            --field ${{ matrix.field }} \
+            --budget-minutes ${{ github.event.inputs.budget_minutes || 300 }}
+
+      - name: Save fetched parts
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/interim/era5_${{ matrix.field }}_quarters
+          key: era5-${{ matrix.field }}-parts-${{ github.run_id }}
+
+      - name: Save county overlay
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/interim/era5_weights_conus.parquet
+          key: era5-overlay-v1
+
+      # The panel itself is the deliverable, and it is small enough to hand
+      # back as an artifact rather than making the next run rebuild it.
+      - name: Upload panel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: era5-${{ matrix.field }}-panel
+          path: |
+            data/interim/era5_${{ matrix.field }}_daily.parquet
+            ingest/${{ matrix.field }}_quarters_log.json
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Progress
+        if: always()
+        run: |
+          n=$(ls data/interim/era5_${{ matrix.field }}_quarters/*.parquet 2>/dev/null | wc -l)
+          echo "### ERA5 ${{ matrix.field }}: $n / 44 quarters" >> $GITHUB_STEP_SUMMARY
+          if [ "$n" -ge 44 ]; then
+            echo "Field complete." >> $GITHUB_STEP_SUMMARY
+          fi

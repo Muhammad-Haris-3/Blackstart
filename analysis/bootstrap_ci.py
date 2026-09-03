@@ -89,7 +89,7 @@ def cluster_bootstrap(d: pd.DataFrame, cols: list[str], boots: int,
     estimate, so asking lifelines for robust standard errors inside it would be
     both redundant and slower.
     """
-    from lifelines import CoxPHFitter
+    from fastcox import stratified_cox
 
     utils = d["utility"].dropna().unique()
     if len(utils) < 10:
@@ -117,10 +117,17 @@ def cluster_bootstrap(d: pd.DataFrame, cols: list[str], boots: int,
             failures += 1
             continue
         try:
-            cph = CoxPHFitter().fit(
-                m, duration_col=DURATION, event_col=EVENT, strata=["episode_id"],
+            beta = stratified_cox(
+                m[cols].to_numpy(float),
+                m[DURATION].to_numpy(float),
+                m[EVENT].to_numpy(np.int64),
+                m["episode_id"].to_numpy(),
             )
-            draws.append(float(cph.params_[EXPOSURE]))
+            b0 = float(beta[cols.index(EXPOSURE)])
+            if not np.isfinite(b0) or abs(b0) > 10:
+                failures += 1
+            else:
+                draws.append(b0)
         except Exception:
             failures += 1
 
