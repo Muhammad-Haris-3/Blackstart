@@ -41,9 +41,18 @@ PAPER = "#faf9f7"
 HOLE = "#d94436"
 
 
+# Connecticut's superseded county codes. The coverage panel carries the nine
+# planning regions with reconciled months; the eight old counties appear in the
+# 2020 boundary file and in no analysis output, so drawing them paints the whole
+# state as never observed. This map did exactly that until it was caught on the
+# social card -- the same bug already fixed in analysis/export_site_data.py.
+CT_OLD = {f"090{n:02d}" for n in range(1, 16, 2)}
+
+
 def load_geometry() -> gpd.GeoDataFrame:
     frames = []
-    for vintage in (2020, 2023):
+    # 2023 first so Connecticut's planning regions win the deduplication.
+    for vintage in (2023, 2020):
         z = GEO / f"cb_{vintage}_us_county_500k.zip"
         if not z.exists():
             continue
@@ -52,6 +61,7 @@ def load_geometry() -> gpd.GeoDataFrame:
         g = g.rename(columns={geoid: "fips"})[["fips", g.geometry.name]]
         frames.append(g)
     allg = pd.concat(frames, ignore_index=True).drop_duplicates("fips", keep="first")
+    allg = allg[~allg["fips"].isin(CT_OLD)]
     return gpd.GeoDataFrame(allg, geometry="geometry", crs=frames[0].crs)
 
 
@@ -175,6 +185,47 @@ def draw(g: gpd.GeoDataFrame, stats: dict, out: Path) -> None:
     plt.close(fig)
 
 
+def draw_og(g: "gpd.GeoDataFrame", stats: dict, out: Path) -> None:
+    """A 1200x630 social card.
+
+    Same data, different job: this one is read at thumbnail size in a feed, so
+    it carries CONUS only, a single sentence, and no legend. An Alaska inset and
+    a colour bar are illegible at 400px wide and would only add noise.
+    """
+    conus = g[~g["fips"].str[:2].isin(["02", "15", "72", "66", "60", "69", "78"])]
+    conus = conus.to_crs(ALBERS)
+    cmap = LinearSegmentedColormap.from_list(
+        "presence", ["#e8e4dd", "#a9bcc9", "#4a7189", "#1d3d51"]
+    )
+
+    fig = plt.figure(figsize=(12, 6.3), dpi=100, facecolor=PAPER)
+    ax = fig.add_axes([0.0, -0.06, 1.0, 0.88])
+    ax.set_facecolor(PAPER)
+
+    observed = conus[conus["months_present"].fillna(0) > 0]
+    missing = conus[conus["months_present"].fillna(0) == 0]
+    observed.plot(ax=ax, column="share", cmap=cmap, vmin=0, vmax=1,
+                  linewidth=0.1, edgecolor="#ffffff")
+    if not missing.empty:
+        missing.plot(ax=ax, facecolor=PAPER, edgecolor=HOLE, linewidth=1.0,
+                     hatch="////")
+    ax.set_axis_off()
+
+    # 26pt, not 30: at 30 the headline overruns 1200px and the last word is
+    # clipped off the card, which is only visible once you look at the render.
+    fig.text(0.045, 0.945, "The counties America's outage record cannot see",
+             fontsize=26, color=INK, fontweight="bold", va="top")
+    fig.text(0.045, 0.865,
+             f"{stats['never_observed']} counties never appear in twelve years. "
+             f"Coverage is graded by utility ownership, not income.",
+             fontsize=15, color="#4a5560", va="top")
+    fig.text(0.045, 0.035, "Blackstart  ·  ORNL EAGLE-I · EIA-861 · US Census",
+             fontsize=11.5, color="#6b7580", va="bottom")
+
+    fig.savefig(out, dpi=100, facecolor=PAPER)
+    plt.close(fig)
+
+
 def main() -> int:
     g, stats = build()
     out = DOCS / "coverage_absence_map.png"
@@ -184,6 +235,11 @@ def main() -> int:
     )
     print(json.dumps(stats, indent=2))
     print(f"\nmap -> {out.relative_to(ROOT)}  ({out.stat().st_size/1e6:.1f} MB)")
+
+    og = ROOT / "web" / "public" / "og.png"
+    if og.parent.exists():
+        draw_og(g, stats, og)
+        print(f"og card -> {og.relative_to(ROOT)}  ({og.stat().st_size/1e3:.0f} KB)")
     return 0
 
 
