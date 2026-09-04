@@ -1,4 +1,5 @@
 import AbsenceMap from "@/components/AbsenceMap";
+import NegativeControl from "@/components/NegativeControl";
 
 export default function Home() {
   return (
@@ -20,6 +21,10 @@ export default function Home() {
       </header>
 
       <AbsenceMap />
+
+      <hr className="my-16 border-0 border-t" style={{ borderColor: "#e4e1db" }} />
+
+      <NegativeControl />
     </main>
   );
 }
