@@ -4,17 +4,25 @@
 are the ones served by cooperatives — and nobody has ever counted them.**
 
 Blackstart reconstructs power-restoration times for every US county from
-11.6 GB of 15-minute outage observations, and asks whether people hit by the
-*same storm* wait longer for their lights depending on where they live.
+**249,316,543** fifteen-minute outage observations, and asks whether people hit
+by the *same storm* wait longer for their lights depending on where they live.
 
 Before it asks that, it establishes whether the question can honestly be
 answered at all.
 
-> **Status: M0 complete.** No restoration time has been computed and no county
-> has been described as under-served. The [M0 summary](Blackstart_M0_Summary.md)
-> re-measures the [blueprint](Blackstart_Blueprint.md) on all twelve years and
-> corrects it; the pre-registration fixing the decision thresholds is committed
-> before any restoration time exists.
+> ### Status
+>
+> | Milestone | State |
+> |---|---|
+> | **M0** — is the silence in the archive ignorable? | **complete**, gate passed |
+> | **M1** — construct outage events from a counter | **complete**, 1,241,126 eligible events |
+> | **M2** — join outages to the storms that caused them | **join complete**, severity fetching |
+> | **M3** — fit the model | **not started, and deliberately blind** |
+>
+> **No restoration time has been regressed on income. No county has been
+> described as under-served.** That sentence stays true until the conditions in
+> [`PREREGISTRATION.md`](PREREGISTRATION.md) are all met — see
+> [what has deliberately not been done](#what-has-deliberately-not-been-done).
 
 ---
 
@@ -37,10 +45,12 @@ exists only when someone was out. Absence means either
 
 Every analysis published on this dataset reads (b) as (a).
 
-## What M0 established
+---
 
-Measured on **249,316,543 observations**, 2014–2025, all twelve years. Full
-record in [`Blackstart_M0_Summary.md`](Blackstart_M0_Summary.md).
+## M0 — the coverage gate
+
+Measured on all twelve years. Full record in
+[`Blackstart_M0_Summary.md`](Blackstart_M0_Summary.md).
 
 Counties grouped by how much of the 134-month panel they appear in:
 
@@ -51,6 +61,9 @@ Counties grouped by how much of the 134-month panel they appear in:
 | 25–75% | 370 | 19,194,750 | $60,858 | 0.80 |
 | 75–99% | 1,212 | 97,481,067 | $61,275 | 0.67 |
 | 99–100% | 1,444 | 212,464,110 | $60,324 | 0.67 |
+
+*(the 3,121 counties with complete covariates; the universe is 3,144, of which
+**49 never appear at all**, home to 345,327 people)*
 
 **The income column does not move. The ownership column moves monotonically.**
 
@@ -73,44 +86,156 @@ manufactured by the sampling — but the observed sample is the investor-owned,
 more urban half of the country, and that restriction belongs in the headline
 rather than the appendix.
 
-### The second thing it did was correct its own first answer
-
-The blueprint measured coverage on 2014–2017 and found 264 counties and 8.3
-million people never observed. On the full archive it is **50 counties and
-348,001 people** — the partial sample overstated the missing population **by a
-factor of 24**, because EAGLE-I's collection expanded from 2,152 counties in
-2014 to 3,076 in 2025 and the early years measure the programme's infancy.
-
-### And it found the archive is missing New Year's Eve, eight years running
-
-The annual files for **2014–2021 all stop at `12-31 00:00:00`**; 2022 onward run
-to `23:45`. The whole of 31 December is absent for eight consecutive years,
-accounting for about **39% of every national blind spot in the archive**.
-
 ### The mechanism reproduces a number it was never fitted to
 
 The ownership variable is built from EIA-861, a mandatory annual filing to a
 different agency. Against ORNL's own published state coverage for 2022:
 **Spearman ρ = −0.785, p = 1.5e-11, n = 50 states.**
 
-## What the publisher already publishes
+---
 
-Checked before claiming novelty. ORNL publishes customer-weighted coverage by
-**state and year for 2018–2022**, and a data-quality index by FEMA region. Both
-are used here as validation targets. What does not exist anywhere: any
-**county-level** coverage figure, any coverage figure for **seven of the twelve
-archive years** (2014–2017, 2023–2025), and any accounting of the **time** the
-collector was dark.
+## M1 — building the unit of analysis
+
+There are no outages in this data, only a counter. Events are constructed, and
+the sweep over 27 defensible parameter sets is what makes the project askable:
+
+| | Min | Max | Ratio |
+|---|---:|---:|---:|
+| **Events counted** | 469,400 | 5,689,892 | **12.12×** |
+| **Median restoration from peak** | **1.00 h** | **1.25 h** | **1.25×** |
+| Censoring rate | 0.46% | 0.50% | 1.09× |
+
+A twelve-fold swing in how many outages you believe exist moves the typical
+duration by 25%. *"Which counties have more outages"* would be unanswerable on
+this data. *"Where does restoration take longer"* survives the choices.
+
+**1,241,126 eligible events across 3,020 counties.** Full record in
+[`Blackstart_M1_Summary.md`](Blackstart_M1_Summary.md).
+
+---
+
+## M2 — the storm join
+
+**263,118 events matched** to 51,538 NOAA storm episodes at the registered
+window. The other 79% are blue-sky outages, which the pre-registration
+designates as the negative-control population.
+
+Of those matched events, **196,916 (75.66%) can actually identify the
+estimand** — the rest sit in episodes with one county, or with no income
+variation, and contribute nothing under episode fixed effects. It takes
+**3,050 episodes to reach half the identifying weight**, so no small group of
+storms carries the estimate.
+
+---
+
+## The four amendments
+
+Each was made because something turned out to be wrong. Full text in
+[`PREREGISTRATION.md`](PREREGISTRATION.md).
+
+| # | What changed, and why |
+|---|---|
+| **1** | The registered monitoring rule **was not measurable** — a county with power all month is byte-identical to one nobody watched. Replaced with bracketing plus a 30-day reappearance test. |
+| **2** | The outcome **floors at the grid resolution**: 8.16% of events restore within one 15-minute tick, so they enter the model interval-censored rather than as zeros. |
+| **3** | **ERA5 detects storms but cannot rank them.** Against measured gusts r = −0.054, and the relationship inverts at the top end — but it separates storm days from calm ones at AUC 0.949 in January against 0.686 in June. Severity became an ordinal county-relative percentile interacted with storm class. |
+| **4** | A 3% bias at 40 replications **evaporated at 200** (−1.00%, 1.42 SE) so the pre-authorised amendment was **not** made — but the intervals under-covered at 91.5%, so the interval now comes from a cluster bootstrap over utilities, gated at ≥94% coverage. |
+
+---
+
+## Verification
+
+```bash
+python -m pytest tests
+```
+
+**36 tests.** Every one locks down a finding that cost real time to discover, so
+re-checking it costs a second:
+
+- the 15-minute grid holds; `(fips, ts)` unique across 249M rows; five-digit FIPS
+- all twelve years load — including 2023's renamed column and 2024's extra one
+- the Connecticut double-count window is **still present in the raw archive** and
+  still excluded downstream (this test is designed to fail if ORNL ever fixes it)
+- no county with a broken denominator reaches a model
+- `fastcox` matches lifelines on tied stratified data, and sits nearer the
+  likelihood maximum than lifelines does
+
+The estimators were validated against a **planted** hazard ratio before being
+allowed near real data: the stratified Cox recovers 0.85 to within 1%, and
+dropping the strata returns **0.4672 — a 45% error with the smallest standard
+error of any estimator.** The wrong model is the confident one.
+
+---
+
+## What has deliberately not been done
+
+This is the part of the project that matters most, and it is a list of things
+that are *absent on purpose*.
+
+**No restoration time has been regressed on income.** M3 has not run. The
+estimators have only ever seen synthetic data with a planted effect.
+
+**The negative control is not computed.** `analysis/export_negative_control.py`
+ships the blue-sky versus storm comparison with every income-stratified cell
+`null` and flagged `pending_m3`. It is an income-against-duration association,
+and computing it before the primary model exists would mean knowing part of the
+answer while deciding how to present the rest. A `--unlock` flag exists so that
+step is one deliberate command rather than an accident, and the output records
+that it was used.
+
+**The site says so too.** The methodology page and the blue-sky panel both
+render the empty cells rather than hiding them.
+
+**Power is computed before fitting, not after**, so a null cannot afterwards be
+relabelled an underpowered shrug or the reverse.
+
+**The scope is restricted and stated in the headline, not the appendix.** Any
+eventual finding applies to **investor-owned utilities during geographically
+widespread storms** — because those are the counties the archive can see, and
+the storms that produce a within-episode contrast.
+
+---
 
 ## Data
 
 | Source | Shape | Role |
 |---|---|---|
 | [ORNL EAGLE-I](https://doi.org/10.6084/m9.figshare.24237376) 2014–2025 | 11.6 GB CSV, county × 15 min | The outage record |
+| NOAA Storm Events | 771,302 events, 118,189 episodes | Exposure |
 | EIA-861 | .xlsx in .zip, ~3,400 utilities | Ownership, service territory, self-reported SAIDI with *and without* major event days |
+| Copernicus ERA5 | daily gust / temperature / precipitation | Objective severity |
 | Census SAIPE / PEP | fixed-width + CSV | Income, poverty, population |
 | USDA ERS RUCC | CSV | Rurality |
-| NOAA Storm Events | free text + points | Exposure (M2) |
+
+---
+
+## Pipeline
+
+```bash
+python ingest/download.py                    # 11.6 GB, md5-verified against Figshare
+python ingest/covariates.py                  # Census, USDA, EIA-861 -> county panel
+python ingest/denominator.py                 # a customer count that can be divided by
+python ingest/build_store.py                 # CSV -> DuckDB, presence tables, schema checks
+python ingest/storms.py                      # NOAA Storm Events + NWS zone expansion
+python ingest/fetch_era5_quarters.py --field gust    # then temp, then precip
+
+python analysis/coverage.py                  # the M0 gate
+python analysis/events.py                    # M1: construct events, sweep 27 parameter sets
+python analysis/eligibility.py               # M1: apply the registered exclusions
+python analysis/storm_join.py                # M2: match events to storm episodes
+python analysis/attach_severity.py           # M2: severity, per Amendment 3
+python analysis/run_model.py                 # M3 -- refuses to run on partial severity
+```
+
+Every figure regenerates from these commands. `ingest/*_audit.json` and
+`analysis/*_results.json` hold the machine output behind each claim.
+
+The site is a static export:
+
+```bash
+cd web && npm run build
+```
+
+---
 
 ## Attribution and licences
 
@@ -138,16 +263,3 @@ reproduces without re-hosting anyone's files.
 **If you run this yourself**, `ingest/era5.py` needs a free Copernicus CDS
 account and the ERA5 licence accepted on the dataset page. The credential lives
 in `~/.cdsapirc`, outside this repository. Do not commit it.
-
-## Pipeline
-
-```bash
-python ingest/download.py          # 11.6 GB, md5-verified against Figshare
-python ingest/covariates.py        # Census, USDA, EIA-861 -> county panel
-python ingest/build_store.py       # CSV -> DuckDB, presence tables, schema checks
-python analysis/coverage.py        # the M0 gate
-```
-
-Every figure in the blueprint regenerates from these four commands.
-`ingest/*_audit.json` and `analysis/coverage_results.json` hold the machine
-output behind each claim.

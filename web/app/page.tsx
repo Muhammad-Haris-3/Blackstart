@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AbsenceMap from "@/components/AbsenceMap";
 import NegativeControl from "@/components/NegativeControl";
 
@@ -25,6 +26,20 @@ export default function Home() {
       <hr className="my-16 border-0 border-t" style={{ borderColor: "#e4e1db" }} />
 
       <NegativeControl />
+
+      <footer
+        className="mt-20 border-t pt-6 text-sm"
+        style={{ borderColor: "#e4e1db", color: "#52514e" }}
+      >
+        <Link href="/methodology" className="font-medium hover:underline">
+          Four times the plan was wrong →
+        </Link>
+        <p className="mt-1 text-xs" style={{ color: "#6f6d68" }}>
+          The four pre-registration amendments: a rule that could not be
+          measured, a physics paradox, a bias that evaporated, and an interval
+          that was too narrow.
+        </p>
+      </footer>
     </main>
   );
 }
