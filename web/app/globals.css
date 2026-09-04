@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/*
+ * Committed to a light ground rather than following the system theme.
+ *
+ * The map is a sequential Blues ramp on off-white with an orange hatch for
+ * "not resolvable". Those three choices are calibrated against each other on
+ * a light background; inverting the page would leave the ramp legible and the
+ * hatch shouting, and a data graphic that changes meaning with the OS setting
+ * is worse than one that picks a side. So the page picks a side.
+ */
+:root {
+  --background: #faf9f7;
+  --foreground: #111418;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
