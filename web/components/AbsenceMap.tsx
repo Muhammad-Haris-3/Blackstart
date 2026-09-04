@@ -33,6 +33,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { geoAlbersUsa, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
+import TableView, { DataTable } from "@/components/TableView";
 import {
   METRICS,
   RAMP,
@@ -130,6 +131,33 @@ export default function AbsenceMap({
   );
 
   const spec = METRICS[metric];
+
+  // The map's text equivalent. A row per county would be 3,144 rows nobody
+  // reads; the bands are what the choropleth actually encodes, and they are
+  // the same bands the M0 analysis reports, so the two cannot drift apart.
+  const bands = useMemo(() => {
+    if (!counties) return null;
+    const rows = spec.bandLabels.map((label) => ({ label, n: 0, pop: 0 }));
+    const unresolved = { n: 0, pop: 0 };
+    let totalPop = 0;
+    for (const c of counties.values()) {
+      const pop = c.pop ?? 0;
+      totalPop += pop;
+      const v = spec.encode(c);
+      // Null is its own row, never folded into the lowest band. Counting the
+      // 22 unresolved counties as "no cooperatives here" is the precise
+      // mistake this map exists to argue against.
+      if (v === null) {
+        unresolved.n += 1;
+        unresolved.pop += pop;
+        continue;
+      }
+      const row = rows[bandIndex(v, spec.breaks)];
+      row.n += 1;
+      row.pop += pop;
+    }
+    return { rows, unresolved, totalPop };
+  }, [counties, spec]);
 
   if (error) {
     return (
@@ -284,6 +312,54 @@ export default function AbsenceMap({
         spec={spec}
         missingCount={spec.hasMissing ? meta.counties_missing_ownership : 0}
       />
+
+      {bands && (
+        <TableView label="the counties behind this map">
+          <DataTable
+            caption={`${spec.caption}, grouped into the bands the map is shaded by.`}
+            columns={[
+              { header: "Band" },
+              { header: "Counties" },
+              { header: "Population" },
+              { header: "Share of population" },
+            ]}
+            rows={[
+              ...bands.rows.map((b, i) => ({
+                key: b.label,
+                cells: [
+                  { value: b.label, swatch: RAMP[i] },
+                  { value: b.n.toLocaleString() },
+                  { value: b.pop.toLocaleString() },
+                  { value: `${((b.pop / bands.totalPop) * 100).toFixed(1)}%` },
+                ],
+              })),
+              ...(spec.hasMissing && bands.unresolved.n
+                ? [
+                    {
+                      key: "unresolved",
+                      cells: [
+                        { value: "Not resolvable" },
+                        { value: bands.unresolved.n.toLocaleString() },
+                        { value: bands.unresolved.pop.toLocaleString() },
+                        {
+                          value: `${(
+                            (bands.unresolved.pop / bands.totalPop) *
+                            100
+                          ).toFixed(1)}%`,
+                        },
+                      ],
+                    },
+                  ]
+                : []),
+            ]}
+            footnote={
+              spec.hasMissing
+                ? "Not resolvable means no ownership match was found, which is different from a county with no cooperatives. It is drawn as a hatch on the map and never as a value on the ramp."
+                : `Panel ${meta.panel_start} to ${meta.panel_end}, ${meta.panel_months} months.`
+            }
+          />
+        </TableView>
+      )}
 
       {hover && <Tooltip hover={hover} metric={metric} />}
 

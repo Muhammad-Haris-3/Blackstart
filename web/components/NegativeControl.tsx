@@ -23,6 +23,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { scaleLinear } from "d3-scale";
+import TableView, { DataTable } from "@/components/TableView";
 import {
   SERIES,
   SERIES_ORDER,
@@ -276,6 +277,30 @@ export default function NegativeControl({
           more likely in the storm population. That separation is what makes
           blue-sky outages a usable control rather than just a smaller sample.
         </p>
+
+        <TableView label="the numbers behind this chart">
+          <DataTable
+            caption="Restoration duration by population. Percentages are the share of each population; counts are outages."
+            columns={[
+              { header: "Duration" },
+              { header: "Storm-linked" },
+              { header: "Storm outages" },
+              { header: "Blue-sky" },
+              { header: "Blue-sky outages" },
+            ]}
+            rows={buckets.map((bucket, i) => ({
+              key: bucket,
+              cells: [
+                { value: bucket },
+                { value: `${data.duration_histogram.storm[i].pct.toFixed(2)}%` },
+                { value: data.duration_histogram.storm[i].n.toLocaleString() },
+                { value: `${data.duration_histogram.blue_sky[i].pct.toFixed(2)}%` },
+                { value: data.duration_histogram.blue_sky[i].n.toLocaleString() },
+              ],
+            }))}
+            footnote={`${data.meta.outcome}. Panel ${data.meta.panel}.`}
+          />
+        </TableView>
       </section>
 
       {/* Tier 3: the control itself, deliberately empty. */}
@@ -393,11 +418,18 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[520px] border-collapse text-xs">
+          <caption className="sr-only">
+            Median restoration time by household-income quartile, split by
+            storm-linked and blue-sky outages. Every cell is currently empty by
+            design.
+          </caption>
           <thead>
             <tr style={{ color: MUTED }}>
-              <th className="py-2 text-left font-medium">Population</th>
+              <th scope="col" className="py-2 text-left font-medium">
+                Population
+              </th>
               {[1, 2, 3, 4].map((q) => (
-                <th key={q} className="py-2 text-right font-medium">
+                <th key={q} scope="col" className="py-2 text-right font-medium">
                   Q{q}
                   {grid.income_quartile_cuts && (
                     <span className="ml-1 font-normal">
@@ -415,7 +447,7 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
           <tbody>
             {SERIES_ORDER.map((s) => (
               <tr key={s} className="border-t" style={{ borderColor: RULE }}>
-                <td className="py-2.5">
+                <th scope="row" className="py-2.5 text-left font-medium">
                   <span className="flex items-center gap-1.5" style={{ color: INK_SOFT }}>
                     <span
                       className="inline-block h-2.5 w-2.5 rounded-sm"
@@ -423,19 +455,28 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
                     />
                     {SERIES[s].label}
                   </span>
-                </td>
+                </th>
                 {grid[s].map((cell) => (
                   <td key={cell.income_quartile} className="py-2.5 text-right">
                     {cell.median_restore_h === null ? (
-                      <span
-                        className="inline-block h-3 w-12 rounded"
-                        style={{
-                          background:
-                            "repeating-linear-gradient(135deg,#eceae5 0 4px,#f7f6f3 4px 8px)",
-                        }}
-                        aria-label="pending"
-                        title="Pending: computed after the primary model runs"
-                      />
+                      <>
+                        {/* The stripe deliberately echoes the map's hatch for
+                            "not resolvable" -- same visual language for the
+                            same idea. It carries no text, so the sentence
+                            beside it is what a screen reader actually gets. */}
+                        <span
+                          aria-hidden
+                          className="inline-block h-3 w-12 rounded"
+                          style={{
+                            background:
+                              "repeating-linear-gradient(135deg,#eceae5 0 4px,#f7f6f3 4px 8px)",
+                          }}
+                        />
+                        <span className="sr-only">
+                          Not yet computed, deliberately. This cell is filled in
+                          only after the primary model runs.
+                        </span>
+                      </>
                     ) : (
                       <span className="tabular-nums" style={{ color: INK }}>
                         {fmtHours(cell.median_restore_h)}
