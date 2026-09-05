@@ -1,3 +1,7 @@
+# Pinned to what the pipeline was built and verified against.
+# Regenerate the version numbers with: .venv/Scripts/python.exe -m pip freeze
+
+# Core analysis
 duckdb==1.5.5
 lifelines==0.30.3
 matplotlib==3.11.1
@@ -9,3 +13,23 @@ requests==2.34.2
 scikit-learn==1.9.0
 scipy==1.18.1
 statsmodels==0.15.0
+
+# ERA5 severity fetch. cdsapi talks to Copernicus; xarray and netCDF4 read the
+# .nc files it returns. Without these, fetch_era5_quarters.py fails on import.
+cdsapi==0.7.7
+netCDF4==1.7.4
+xarray==2026.7.0
+
+# Geometry. Needed for the county-to-ERA5-grid overlay and the absence map.
+# Only skippable for a fetch if data/interim/era5_weights_conus.parquet is
+# already on disk, since weights() returns the cached file without importing
+# geopandas at all.
+geopandas==1.1.4
+pyogrio==0.13.0
+shapely==2.1.2
+
+# Site export
+topojson==1.10
+
+# Tests
+pytest==9.1.1
