@@ -2,13 +2,17 @@
 __pycache__/
 *.pyc
 
-# Raw archive is 11.6 GB and publicly downloadable; ingest/eaglei_manifest.json
-# records the exact Figshare file ids and md5s used, so it is reproducible
-# without being committed.
-data/raw/
-data/interim/
-data/*.duckdb
-data/*.duckdb.wal
+# Nothing under data/ is ever committed. The raw archive is 11.6 GB and
+# publicly downloadable; ingest/eaglei_manifest.json records the exact Figshare
+# file ids and md5s, so everything here regenerates from ingest/ without being
+# redistributed.
+#
+# Ignored wholesale rather than directory by directory. Naming data/raw/ and
+# data/interim/ individually left every NEW subdirectory exposed: a fetch-log
+# directory created during the temp run sat outside both rules and was one
+# `git add -A` away from staging 200 MB of parquet into a repo that has never
+# carried a byte of it.
+data/
 
 # Credentials never belong here. The CDS token lives in ~/.cdsapirc, outside
 # the repo, but belt and braces.
