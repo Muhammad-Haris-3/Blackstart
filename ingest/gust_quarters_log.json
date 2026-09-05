@@ -1,0 +1,15 @@
+{
+  "field": "gust",
+  "fetched_this_run": 17,
+  "already_present": 27,
+  "failed": [],
+  "minutes": 1322.8,
+  "panel": {
+    "parts": 63,
+    "county_days": 12524106,
+    "counties": 3117,
+    "days": 4018,
+    "first_day": "2015-01-01",
+    "last_day": "2025-12-31"
+  }
+}
