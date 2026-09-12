@@ -12,8 +12,11 @@ Last run: 2026-09-05 03:37 → 2026-09-06 01:40, 22h 3m, 17 quarters fetched,
 One field at a time. Do **not** chain them.
 
 ```bash
-cd C:\projects\Blackstart\ingest && ..\.venv\Scripts\python.exe fetch_era5_quarters.py --field temp
+.venv/Scripts/python.exe ingest/fetch_era5_quarters.py --field temp
 ```
+
+Run from the repo root. On the second machine that is
+`E:\projects\blackstart\Blackstart`.
 
 When temp reports complete, repeat with `--field precip`.
 
@@ -26,10 +29,10 @@ Safe to run any number of times: everything already on disk is skipped.
 | Field | Quarter files | Monthly parts | Covered | Remaining |
 |---|---:|---:|---:|---:|
 | gust | 35 | 28 | **44 / 44 — complete** | — |
-| temp | 0 | 26 | 8 / 44 | 36 &nbsp;(2017Q1 → 2025Q4) |
+| temp | 27 | 26 | 35 / 44 | 9 &nbsp;(2023Q4 → 2025Q4) |
 | precip | 0 | 0 | 0 / 44 | 44 &nbsp;(2015Q1 → 2025Q4) |
 
-**52 of 132 quarters on disk, 80 remaining.** Files live in
+**79 of 132 quarters on disk, 53 remaining.** Files live in
 `data/interim/era5_{field}_quarters/` and `data/interim/era5_{field}_parts/`.
 Both are gitignored. **Do not delete them.**
 
@@ -48,6 +51,39 @@ days             4,018      2015-01-01 -> 2025-12-31
 sequence.** 4,018 days is 11 years plus the three leap days (2016, 2020, 2024),
 which is the arithmetic check that the quarters were stitched without overlap
 or omission.
+
+---
+
+## Checkpoint — 2026-09-07 21:10, stopped deliberately
+
+Everything is stopped: no fetcher, no watcher, no python. Nothing is queued
+that matters, and nothing is half-written.
+
+**temp is at 35/44. The next quarter is 2023Q4.** Restart with the resume
+command above; it skips all 35 covered quarters and submits 2023Q4 first.
+
+Two things were in flight when the stop happened, both harmless:
+
+- 2023Q4 had been queued 10 minutes and was abandoned. It will be resubmitted
+  on restart. That is one spent submission, the known cost of stopping.
+- The per-quarter watcher was a session-local shell, not part of the pipeline.
+
+### The open experiment
+
+The stop is deliberate: it is a test of whether a **1-hour idle** buys a fast
+first request, the way multi-hour idles demonstrably do.
+
+| Idle before restart | First request |
+|---|---|
+| 12h 46m | 23 s |
+| 5h 47m &nbsp;(unplanned shutdown) | 31 s |
+| **~1 h** | **unknown — this is the test** |
+
+2023Q4 is the next request either way, so its wall clock is the clean
+measurement. If it comes back under five minutes, a 60-minute idle plus a
+1-minute fetch beats the current 128-minute steady state and nearly halves the
+53 quarters that remain. If it comes back near 128 minutes, only long idles
+reset the penalty and the cost was one submission.
 
 ---
 
@@ -78,6 +114,30 @@ Per-quarter wall clock across the 17, in order:
 The mid-run climb to 101 did **not** compound — it fell back to 77–83 for the
 last four. Cumulative degradation within a session is real but bounded, and it
 is not a reason to stop and rest.
+
+### The temp run revised the ceiling upward
+
+The 71–101 band above was measured on gust. temp ran 27 quarters over two days
+and drifted well past it. Per-quarter wall clock, in order:
+
+```
+ 13  66  64  63  63  61  55  71  75  99  93  83  93  90  81  89  91  101
+ 87  87  65  0.5  91  132  116  130  132                        (minutes)
+```
+
+The two sub-minute entries are post-idle freebies, not rates. The run began
+near 63 minutes and ended near 128, and the last four — 132, 116, 130, 132 —
+are steady rather than drifting, so this is a new plateau rather than a spike.
+
+Splitting one of the slow quarters shows where the time goes:
+
+```
+2022Q4    128 min queue  +  4 min compute  =  132 min
+```
+
+Compute never exceeded four minutes across the whole run. **Roughly 97% of the
+elapsed time is queue position**, which is what makes the idle-flush question
+worth an experiment and makes every other optimisation pointless.
 
 ### The rule that replaces the old one
 

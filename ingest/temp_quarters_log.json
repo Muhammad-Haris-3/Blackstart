@@ -1,0 +1,15 @@
+{
+  "field": "temp",
+  "fetched_this_run": 9,
+  "already_present": 35,
+  "failed": [],
+  "minutes": 801.5,
+  "panel": {
+    "parts": 62,
+    "county_days": 12524106,
+    "counties": 3117,
+    "days": 4018,
+    "first_day": "2015-01-01",
+    "last_day": "2025-12-31"
+  }
+}

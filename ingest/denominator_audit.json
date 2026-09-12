@@ -1,12 +1,12 @@
 {
-  "territory_rows": 12184,
+  "territory_rows": 11740,
   "utilities_with_customer_counts": 4210,
-  "territory_rows_matched_to_customers": 11469,
-  "pct_territory_rows_matched": 94.13,
+  "territory_rows_matched_to_customers": 11393,
+  "pct_territory_rows_matched": 97.04,
   "counties_with_allocation": 3116,
-  "total_allocated_customers": 139997607,
+  "total_allocated_customers": 139997475,
   "year": 2023,
-  "built_at": "2026-09-02T21:03:09Z",
+  "built_at": "2026-09-12T15:42:51Z",
   "sources": {
     "full_form_utility_states": 2497,
     "short_form_utility_states": 1713
@@ -15,25 +15,25 @@
     "counties_where_mcc_plausible": 3037,
     "counties_where_mcc_implausible": 83,
     "population_where_mcc_implausible": 7957678,
-    "alloc_per_person_median": 0.4819,
+    "alloc_per_person_median": 0.4817,
     "mcc_per_person_median": 0.5078,
     "agreement_where_mcc_credible": {
       "n": 3024,
-      "pearson_r_log10": 0.9288,
+      "pearson_r_log10": 0.9274,
       "pearson_p": 0.0,
-      "spearman_rho": 0.9216,
+      "spearman_rho": 0.9206,
       "spearman_p": 0.0,
-      "ratio_median": 0.9614,
-      "ratio_p10": 0.4648,
+      "ratio_median": 0.9556,
+      "ratio_p10": 0.4524,
       "ratio_p90": 1.6964,
-      "within_25pct": 43.95
+      "within_25pct": 43.82
     }
   },
-  "allocation_rejected_as_implausible": 16,
+  "allocation_rejected_as_implausible": 15,
   "anchor_customers_per_person": 0.5099,
   "denominator_sources": {
     "mcc": 3037,
-    "eia_allocated": 76,
-    "population_scaled": 31
+    "eia_allocated": 77,
+    "population_scaled": 30
   }
 }

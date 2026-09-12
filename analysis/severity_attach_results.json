@@ -1,0 +1,28 @@
+{
+  "run_at": "2026-09-12T15:40:12Z",
+  "fields_available": {
+    "gust": true,
+    "temp": true,
+    "precip": true
+  },
+  "severity_is_complete": true,
+  "severity_county_days": 12524106,
+  "severity_days_covered": 4018,
+  "matched_events": 263118,
+  "matched_with_gust": 261845,
+  "pct_matched_with_gust": 99.52,
+  "storm_class": {
+    "convective": 115651,
+    "other": 75588,
+    "synoptic": 71879
+  },
+  "gust_band": {
+    "p0-50": 77270,
+    "p50-80": 70937,
+    "p80-95": 53789,
+    "p95-99": 33237,
+    "p99+": 26612
+  },
+  "with_measured_magnitude": 63141,
+  "note": "Severity is an ordinal county-relative percentile band, per Amendment 3; ERA5 supports an ordinal reading and not a continuous one. freezing_precip_mm is a proxy, not measured ice accretion."
+}

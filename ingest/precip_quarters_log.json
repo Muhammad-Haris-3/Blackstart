@@ -1,0 +1,15 @@
+{
+  "field": "precip",
+  "fetched_this_run": 17,
+  "already_present": 27,
+  "failed": [],
+  "minutes": 2370.3,
+  "panel": {
+    "parts": 44,
+    "county_days": 12524106,
+    "counties": 3117,
+    "days": 4018,
+    "first_day": "2015-01-01",
+    "last_day": "2025-12-31"
+  }
+}

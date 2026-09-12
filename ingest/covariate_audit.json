@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-09-02T15:53:49Z",
+  "built_at": "2026-09-12T15:42:24Z",
   "gazetteer": {
     "keys": 3179,
     "name_collisions_resolved": 6
@@ -18,206 +18,6 @@
     "with_eaglei_customer_count": 3120
   },
   "eia_county_resolution": {
-    "2015": {
-      "rows": 11972,
-      "resolved": 11846,
-      "unresolved": 126,
-      "resolved_pct": 98.948,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Wade Hampton",
-        "AK / Valdez Cordova",
-        "SD / Shannon",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham",
-        "PR / Adjuntas",
-        "PR / Aguada",
-        "PR / Aguadilla",
-        "PR / Aguas Buenas",
-        "PR / Aibonito",
-        "PR / Anasco",
-        "PR / Arecibo",
-        "PR / Arroyo",
-        "PR / Barceloneta",
-        "PR / Barranquitas",
-        "PR / Bayamon"
-      ]
-    },
-    "2016": {
-      "rows": 11952,
-      "resolved": 11825,
-      "unresolved": 127,
-      "resolved_pct": 98.937,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Wade Hampton",
-        "AK / Valdez Cordova",
-        "SD / Shannon",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham",
-        "PR / Adjuntas",
-        "PR / Aguada",
-        "PR / Aguadilla",
-        "PR / Aguas Buenas",
-        "PR / Aibonito",
-        "PR / Anasco",
-        "PR / Arecibo",
-        "PR / Arroyo",
-        "PR / Barceloneta",
-        "PR / Barranquitas",
-        "PR / Bayamon"
-      ]
-    },
-    "2017": {
-      "rows": 11827,
-      "resolved": 11788,
-      "unresolved": 39,
-      "resolved_pct": 99.67,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Wade Hampton",
-        "AK / Valdez Cordova",
-        "SD / Shannon",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham"
-      ]
-    },
-    "2018": {
-      "rows": 11826,
-      "resolved": 11787,
-      "unresolved": 39,
-      "resolved_pct": 99.67,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Wade Hampton",
-        "AK / Valdez Cordova",
-        "SD / Shannon",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham"
-      ]
-    },
-    "2019": {
-      "rows": 11751,
-      "resolved": 11711,
-      "unresolved": 40,
-      "resolved_pct": 99.66,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Wade Hampton",
-        "SD / Shannon",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "AK / Valdez Cordova",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham",
-        "AK / Not Applicable"
-      ]
-    },
-    "2020": {
-      "rows": 11793,
-      "resolved": 11752,
-      "unresolved": 41,
-      "resolved_pct": 99.652,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Wade Hampton",
-        "AK / Valdez Cordova",
-        "SD / Shannon",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham",
-        "AK / Not Applicable"
-      ]
-    },
-    "2021": {
-      "rows": 11686,
-      "resolved": 11647,
-      "unresolved": 39,
-      "resolved_pct": 99.666,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Wade Hampton",
-        "SD / Shannon",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "AK / Valdez Cordova",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham",
-        "AK / Not Applicable"
-      ]
-    },
-    "2022": {
-      "rows": 11782,
-      "resolved": 11746,
-      "unresolved": 36,
-      "resolved_pct": 99.694,
-      "unresolved_examples": [
-        "AK / Prince of Wales Ketchikan",
-        "AK / Skagway Hoonah Angoon",
-        "AK / Valdez Cordova",
-        "CT / New London",
-        "AK / Wrangell Petersburg",
-        "CT / Fairfield",
-        "CT / Hartford",
-        "CT / Litchfield",
-        "CT / Middlesex",
-        "CT / New Haven",
-        "CT / Tolland",
-        "CT / Windham",
-        "AK / Not Applicable"
-      ]
-    },
     "2023": {
       "rows": 11782,
       "resolved": 11746,
@@ -241,31 +41,30 @@
     }
   },
   "ownership_join": {
-    "territory_county_rows": 105848,
-    "with_ownership": 105388,
-    "matched_pct": 99.565
+    "territory_county_rows": 11746,
+    "with_ownership": 11746,
+    "matched_pct": 100.0
   },
   "ownership_mix": {
-    "county_years": 28081,
+    "county_years": 3122,
     "counties": 3122
   },
   "ownership_source": {
-    "utilities_with_ownership": 3591,
+    "utilities_with_ownership": 3419,
     "classes": {
-      "Municipal": 16448,
-      "Cooperative": 7708,
-      "Retail Power Marketer": 2432,
-      "Investor Owned": 1598,
-      "Political Subdivision": 1149,
-      "Wholesale Power Marketer": 275,
-      "State": 186,
-      "Transmission": 166,
-      "Community Choice Aggregator": 153,
-      "Municipal Mktg Authority": 121,
-      "Behind the Meter": 117,
-      "Nonutility DSM Administrator": 80,
-      "Federal": 79,
-      "Unregulated": 1
+      "Municipal": 1827,
+      "Cooperative": 861,
+      "Retail Power Marketer": 260,
+      "Investor Owned": 177,
+      "Political Subdivision": 138,
+      "Wholesale Power Marketer": 35,
+      "Community Choice Aggregator": 26,
+      "Transmission": 25,
+      "State": 23,
+      "Municipal Mktg Authority": 14,
+      "Behind the Meter": 13,
+      "Federal": 10,
+      "Nonutility DSM Administrator": 10
     }
   }
 }
