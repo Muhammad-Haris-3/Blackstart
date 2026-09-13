@@ -420,8 +420,7 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
         <table className="w-full min-w-[520px] border-collapse text-xs">
           <caption className="sr-only">
             Median restoration time by household-income quartile, split by
-            storm-linked and blue-sky outages. Every cell is currently empty by
-            design.
+            storm-linked and blue-sky outages.
           </caption>
           <thead>
             <tr style={{ color: MUTED }}>
@@ -497,6 +496,35 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
         >
           <strong style={{ color: INK_SOFT }}>Why this is empty. </strong>
           {grid.why}
+        </p>
+      )}
+
+      {/* The control did not come back clean, and the page says so rather than
+          leaving a reader to notice the contradiction unaided. Hazard ratio and
+          interval are the registered primary result in analysis/m3_results.json
+          (stratified Cox, cluster bootstrap over utilities, Amendment 4). */}
+      {!pending && (
+        <p
+          className="mt-4 border-t pt-3 text-[11px] leading-relaxed"
+          style={{ borderColor: RULE, color: MUTED }}
+        >
+          <strong style={{ color: INK_SOFT }}>What the control shows. </strong>
+          Income separates the blue-sky rows more steeply than the storm rows —
+          the opposite of a clean falsification. Blue-sky outages are equipment
+          failures, animals and vehicles on calm days, so a gradient there
+          cannot be storm-response inequity. It is structural: poorer counties
+          are more rural, with longer circuits and thinner crew coverage, and
+          that shows up in every outage they have, storm or not. This is exactly
+          what the control exists to catch — an unadjusted comparison finds an
+          income effect that adjustment does not support. The registered
+          estimand holds storm, measured severity, ownership, population and
+          rurality fixed, and returns a hazard ratio of{" "}
+          <span className="tabular-nums" style={{ color: INK_SOFT }}>0.96</span>{" "}
+          with a bootstrap interval of{" "}
+          <span className="tabular-nums" style={{ color: INK_SOFT }}>
+            [0.88, 1.04]
+          </span>
+          : no detectable difference.
         </p>
       )}
     </section>

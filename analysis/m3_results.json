@@ -1,143 +1,121 @@
 {
-  "run_at": "2026-09-03T15:39:55Z",
-  "mode": "synthetic",
-  "planted_hazard_ratio": 0.85,
+  "run_at": "2026-09-12T15:44:13Z",
+  "mode": "real",
   "assembly": {
-    "rows": 1608,
-    "episodes": 400
+    "source_rows": 263118,
+    "q1_vs_q4_rows": 140729,
+    "with_severity": 139456,
+    "with_ipw": 137513,
+    "with_utility": 137513,
+    "median_primary_utility_share": 0.912,
+    "episodes": 35287,
+    "counties": 1506
   },
   "power": {
-    "events_in_assembled_frame": 1604,
-    "events_in_analytic_sample": 654,
-    "exposed_share": 0.4251,
-    "power_for_hr_0.90": 0.265,
-    "minimum_detectable_hr_at_80pct": 0.8012,
+    "events_in_assembled_frame": 140384,
+    "events_in_analytic_sample": 43759,
+    "exposed_share": 0.5922,
+    "power_for_hr_0.90": 1.0,
+    "minimum_detectable_hr_at_80pct": 0.9731,
     "computed_before_fitting": true,
     "sample": {
-      "rows_before": 1608,
-      "rows_after": 654,
-      "rows_dropped_no_exposure_variation": 954,
-      "episodes_before": 400,
-      "episodes_after": 149,
-      "pct_rows_retained": 40.67
+      "rows_before": 136240,
+      "rows_after": 43862,
+      "rows_dropped_no_exposure_variation": 92378,
+      "episodes_before": 34208,
+      "episodes_after": 4237,
+      "pct_rows_retained": 32.19
     },
     "note": "computed on the analytic sample after episodes without exposure variation are discarded; computing it on the assembled frame would overstate power and let an underpowered null be reported as a null"
   },
   "primary_stratified_cox": {
     "fitted": true,
-    "n": 654,
-    "events": 654,
-    "episodes": 149,
+    "n": 43862,
+    "events": 43759,
+    "episodes": 4237,
     "sample": {
-      "rows_before": 1608,
-      "rows_after": 654,
-      "rows_dropped_no_exposure_variation": 954,
-      "episodes_before": 400,
-      "episodes_after": 149,
-      "pct_rows_retained": 40.67
+      "rows_before": 136240,
+      "rows_after": 43862,
+      "rows_dropped_no_exposure_variation": 92378,
+      "episodes_before": 34208,
+      "episodes_after": 4237,
+      "pct_rows_retained": 32.19
     },
     "weighted": true,
-    "hazard_ratio": 0.8147,
-    "ci_low": 0.6992,
-    "ci_high": 0.9494,
-    "p_value": 0.008641865054778423,
-    "log_likelihood": -734.0119776775829,
-    "concordance": 0.5298,
+    "hazard_ratio": 0.96,
+    "ci_low": 0.9038,
+    "ci_high": 1.0197,
+    "p_value": 0.18493740282985538,
+    "log_likelihood": -80595.6598474416,
+    "concordance": 0.6024,
     "terms": {
-      "is_q1": 0.8147,
-      "sev_ord": 1.0002,
-      "is_convective": 1.0895,
-      "sev_x_convective": 0.9952,
-      "log_pop": 1.05,
-      "rucc": 1.0168,
-      "noniou_share_of_utilities": 1.147,
-      "peak_frac_customers": 1.055
+      "is_q1": 0.96,
+      "sev_ord": 0.9228,
+      "is_convective": 16.3327,
+      "sev_x_convective": 0.9508,
+      "log_pop": 1.2029,
+      "rucc": 1.0124,
+      "noniou_share_of_utilities": 1.132,
+      "peak_frac_customers": 0.1841
     }
   },
   "unweighted_comparison": {
-    "fitted": true,
-    "n": 654,
-    "events": 654,
-    "episodes": 149,
-    "sample": {
-      "rows_before": 1608,
-      "rows_after": 654,
-      "rows_dropped_no_exposure_variation": 954,
-      "episodes_before": 400,
-      "episodes_after": 149,
-      "pct_rows_retained": 40.67
-    },
-    "weighted": false,
-    "hazard_ratio": 0.7975,
-    "ci_low": 0.6859,
-    "ci_high": 0.9274,
-    "p_value": 0.0032906202894218872,
-    "log_likelihood": -597.7314289865761,
-    "concordance": 0.5323,
-    "terms": {
-      "is_q1": 0.7975,
-      "sev_ord": 1.0069,
-      "is_convective": 1.1134,
-      "sev_x_convective": 0.9938,
-      "log_pop": 1.0625,
-      "rucc": 1.0152,
-      "noniou_share_of_utilities": 1.1603,
-      "peak_frac_customers": 1.0633
-    }
+    "fitted": false,
+    "reason": "Convergence halted due to matrix inversion problems. Suspicion is high collinearity. Please see the following tips in the lifelines documentation: https://lifelines.readthedocs.io/en/latest/Examples.html#problems-with-convergence-in-the-cox-proportional-hazard-modelA singular matrix detected: slice(s) [0] are singular."
   },
   "proportional_hazards": {
     "tested": true,
-    "p_value_income": 0.2265258162390686,
+    "p_value_income": 0.06501532290023106,
     "violated_for_income": false,
     "all_terms": {
-      "is_q1": 0.2265258162390686,
-      "log_pop": 0.6125183294063845,
-      "noniou_share_of_utilities": 0.6295451293791454,
-      "peak_frac_customers": 0.45663931555351667,
-      "rucc": 0.2672004026298346,
-      "sev_ord": 0.2187977894524903
+      "is_q1": 0.06501532290023106,
+      "log_pop": 0.3767445267202626,
+      "noniou_share_of_utilities": 0.11117003753738304,
+      "peak_frac_customers": 8.500915842289797e-40,
+      "rucc": 0.020313687436303712,
+      "sev_ord": 0.08022119607476137
     }
   },
   "bootstrap_interval": {
     "ok": true,
     "method": "cluster bootstrap over utilities (Amendment 4)",
-    "boots_requested": 150,
-    "boots_used": 150,
+    "boots_requested": 1000,
+    "boots_used": 1000,
     "failures": 0,
-    "utilities_resampled": 134,
-    "ci_low": 0.6206,
-    "ci_high": 0.9888,
-    "median_hr": 0.8009,
-    "sd_log_hr": 0.1213,
-    "seconds": 47.3,
+    "utilities_resampled": 147,
+    "ci_low": 0.8831,
+    "ci_high": 1.04,
+    "median_hr": 0.9641,
+    "sd_log_hr": 0.04325,
+    "seconds": 68079.1,
     "validated_coverage": 0.97,
     "gate": 0.94
   },
   "fine_gray": {
     "fitted": true,
-    "subdistribution_hr": 0.6226,
-    "ci_low": 0.5617,
-    "ci_high": 0.69,
+    "subdistribution_hr": 0.9488,
+    "ci_low": 0.935,
+    "ci_high": 0.9629,
     "note": "a subdistribution hazard ratio is a different estimand from the cause-specific one; the two are not comparable as though equal"
   },
   "e_value": {
-    "point": 1.756,
-    "ci_bound": 1.118,
+    "point": 1.25,
+    "ci_bound": 1.244,
     "note": "the minimum risk ratio an unmeasured confounder would need with both exposure and outcome to explain the estimate away"
   },
   "decision": {
-    "verdict": "POSITIVE (point-estimate rule)",
+    "verdict": "NULL",
     "interval_source": "cluster bootstrap",
-    "hazard_ratio": 0.8147,
+    "hazard_ratio": 0.96,
     "ci": [
-      0.6206,
-      0.9888
+      0.8831,
+      1.04
     ],
-    "ci_excludes_1": true,
-    "meets_point_rule_hr_le_0.90": true,
+    "ci_excludes_1": false,
+    "meets_point_rule_hr_le_0.90": false,
     "meets_amendment_4_rule_ci_upper_le_0.90": false,
-    "power_for_hr_0.90": 0.265,
+    "power_for_hr_0.90": 1.0,
     "caveat": "robustness across the 27 segmentation sets, 3 join windows and both clock readings is required before any verdict stands"
   },
-  "seconds": 72.1
+  "seconds": 74385.6
 }

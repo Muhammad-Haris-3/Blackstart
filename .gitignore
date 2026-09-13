@@ -12,7 +12,7 @@ __pycache__/
 # directory created during the temp run sat outside both rules and was one
 # `git add -A` away from staging 200 MB of parquet into a repo that has never
 # carried a byte of it.
-data/
+/data/
 
 # Credentials never belong here. The CDS token lives in ~/.cdsapirc, outside
 # the repo, but belt and braces.
