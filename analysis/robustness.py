@@ -410,8 +410,13 @@ def main() -> int:
         return 0
 
     done: dict[str, dict] = {}
+    carried_all: dict[str, dict] = {}
     if OUT.exists() and not args.fresh:
         prev = json.loads(OUT.read_text())
+        # Every prior row, kept whole. --only runs a single family, and writing
+        # back just that family silently deleted the other one's rows the first
+        # time this was used in anger.
+        carried_all = {r["family"] + "/" + r["key"]: r for r in prev.get("variants", [])}
         # Only successful fits are cached. A failure is usually transient --
         # a convergence trip, a machine that went down mid-run -- and caching
         # it would mean a variant that failed once can never be retried
@@ -433,6 +438,11 @@ def main() -> int:
               "same covariates the primary model used.")
         return 1
     sev = derive(sev, avail)
+
+    todo_tags = {v["family"] + "/" + v["key"] for v in todo}
+    carried = [r for tag, r in carried_all.items() if tag not in todo_tags]
+    if carried:
+        print(f"carrying {len(carried)} rows from families not in this run", flush=True)
 
     con = duckdb.connect(str(DB))
     rows: list[dict] = []
@@ -465,13 +475,14 @@ def main() -> int:
             OUT.write_text(json.dumps(
                 {"run_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                  "minutes": round((time.time() - started) / 60, 1),
-                 "summary": summarise(rows), "variants": rows},
+                 "summary": summarise(carried + rows),
+                 "variants": carried + rows},
                 indent=2, default=str) + "\n")
     finally:
         cleanup(con)
         con.close()
 
-    s = summarise(rows)
+    s = summarise(carried + rows)
     print("\n" + json.dumps(s, indent=2))
     print(f"\nresults -> {OUT.relative_to(ROOT)}")
     return 0

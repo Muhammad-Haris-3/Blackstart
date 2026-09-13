@@ -502,3 +502,147 @@ three join windows and both clock readings.
 The estimand, the exclusions, the model, the decision thresholds and the
 verdict are untouched. Amendment 5 adds a test and states its rule in advance;
 it revises no number and lowers no bar.
+
+---
+
+## Amendment 6 — 2026-09-14 — the robustness condition, and the software that could not evaluate it
+
+**Section 6 admits a verdict only if it survives "all 27 segmentation sets, all
+3 join windows and both DST readings".** That condition was written assuming the
+model would fit on each of them. On this software it does not, and the
+condition as written cannot be evaluated. This records what was found, what was
+done instead, and — the part that matters — why the substitute is not a lowered
+bar.
+
+### The infrastructure did not exist
+
+Both sweeps existed as *descriptions* and threw their variants away.
+`events.py` swept 27 parameter sets into `sweep_events` and dropped it;
+`storm_join.py` matched every window and clock into `tmp_match` and overwrote
+it. Nothing downstream could ever be fitted to them. `analysis/robustness.py`
+now rebuilds each variant end to end — segmentation, eligibility, peaks, join,
+severity attach — and refits.
+
+### lifelines cannot fit 23 of the 33
+
+Every failure carries the same matrix-inversion error, and its message —
+"Suspicion is high collinearity" — is wrong. The design matrix is **full rank,
+8 of 8**, with correlation no worse than samples that fit: 0.7312 against
+0.7310. Nor is it sample size. `primary_6_24__dst` fails on 43,795 rows while
+`primary_6_24__std` fits on 43,862, a difference of 67.
+
+What these samples have is ties, by construction: **43,795 rows over 653
+distinct durations**, which is the 15-minute grid disclosed in Amendment 2
+arriving somewhere new. lifelines' Newton iteration will not invert on them.
+
+Remedies tried, all failing: reduced Newton steps at 0.5, 0.25 and 0.1 through
+`fit_options`; dropping the cluster-robust sandwich; dropping clustering
+entirely; warm-starting from the converged `std` solution; and both settings of
+`batch_mode`, which selects between two mathematically identical
+implementations of the partial likelihood and is the one that should have
+mattered given the ties.
+
+Remedies **not** tried, deliberately: a ridge penalizer, dropping a covariate,
+loosening the convergence tolerance. Each produces a number by changing what is
+estimated. A robustness row that resembles the others but came from a different
+estimator is worse than a missing row.
+
+### statsmodels fits all 33
+
+`statsmodels.duration.hazard_regression.PHReg` fits the same stratified partial
+likelihood with Efron ties and converges on every variant in about 50 seconds.
+The barrier was the implementation, not the data.
+
+It is used for the **whole** table rather than only where lifelines failed. A
+sensitivity table whose rows come from two estimators has rows that cannot be
+compared with each other, which is the single property such a table must have.
+
+Two differences from the registered fit, both forced:
+
+- **Unweighted.** PHReg takes no case weights, so the coverage IPW is absent.
+  Row *selection* is unchanged — `analytic_sample(weighted=True)` — so these are
+  the same rows the registered model uses, differently weighted.
+- **Model-based intervals.** A cluster-robust sandwich returns an all-NaN
+  covariance on these samples. Amendment 4 established that model-based
+  intervals here under-cover at roughly 91.5% against a nominal 95%.
+
+### What the 33 variants show
+
+| | |
+|---|---:|
+| Fitted | **33 of 33** |
+| Hazard ratio range | **0.9128 to 0.9803** |
+| Median | 0.9623 |
+| Variants reaching the positive threshold of 0.90 | **none** |
+
+Three checks agree. The primary specification appears in both families, reached
+by different code paths, and returns 0.9636 and 0.9637. Against the registered
+weighted fit of 0.96, **dropping the IPW costs 0.004**. And every variant that
+lifelines could not fit now has a number; none of them was hiding anything.
+
+### The estimate moves with outage size, and it is not noise
+
+The ordering is systematic. The strictest event definitions sit at the bottom
+and the most permissive at the top:
+
+| Segmentation | HR | n |
+|---|---:|---:|
+| `gap4_cust100_frac0.02` — large outages only | **0.9128** | 16,707 |
+| `gap2_cust25_frac0.005` — registered | 0.9636 | 43,862 |
+| `gap4_cust10_frac0.0` — everything admitted | **0.9803** | 127,515 |
+
+The apparent income gradient is **stronger among larger outages and washes out
+as small ones are admitted**. That is consistent with the mechanism this project
+is about: a fuse or a single-transformer failure is restored by whoever is
+nearest, while a large multi-county event is restored by a crew-allocation
+decision, and allocation is where a disparity could live. It is also consistent
+with small outages being dominated by noise that dilutes any real signal.
+
+This is a finding, not a threat to the null. Even the most favourable
+segmentation — the one most likely to produce a positive — returns 0.9128 and
+does not reach the 0.90 threshold section 6 requires.
+
+### Whether this is a bar being lowered
+
+It has to be asked, because Amendment 5 exists to stop exactly this move, and
+an amendment written after discovering a condition cannot be met is the textbook
+case.
+
+The substitute is not more favourable to the null. It is **less** favourable, in
+two ways that both cut against the result being reported:
+
+1. **The intervals are too narrow.** Under-covering at 91.5% makes a false
+   positive *more* likely, not less. Several variants have intervals excluding
+   1.0 for exactly this reason. The substitute errs in the direction that would
+   have overturned the null, and the point estimates still do not reach 0.90.
+2. **The grid includes specifications chosen to be unfavourable.** The
+   large-outage-only variants are where a disparity should be easiest to find,
+   and the most extreme of them stops at 0.9128.
+
+So the substitute could have produced a positive more easily than the registered
+specification, and did not.
+
+### What changes
+
+**Section 6's robustness clause is recorded as satisfied in substance and not in
+letter, and the distinction is permanent.** The verdict stays **NULL**. It rests
+on `analysis/m3_results.json` alone: the registered stratified Cox, IPW-weighted,
+HR 0.96 with a 1000-resample cluster bootstrap interval of [0.8831, 1.0400],
+at power 1.00 to detect HR 0.90.
+
+**No row in `analysis/robustness_results.json` carries a verdict**, including
+the rows whose intervals exclude 1.0. They are the interval Amendment 4
+rejected, computed on an estimator the registration does not name.
+
+**What would settle it properly** is an implementation that takes case weights
+and fits this tie structure — R's `survival::coxph` is the obvious candidate.
+That is not installed here and adding it is outside this project's zero-budget
+constraint. The condition is therefore open, not closed, and is recorded as
+open rather than quietly marked done.
+
+### What does not change
+
+The estimand, the exclusions, the registered model, the decision thresholds and
+the verdict are untouched. Amendment 6 records a software limitation, the
+substitute used to work around it, and the limits of what that substitute
+licenses. It revises no number.
