@@ -51,6 +51,13 @@ people). Always use `data/interim/county_denominator.parquet`, never
 **Three schemas in one archive.** 2023 renames the outage column to `sum`; 2024
 adds `total_customers`. Read the header, never hardcode.
 
+**`vercel.json` must declare `"framework": null`.** Not `"nextjs"`. With
+`output: "export"` the build emits a plain static site into `out/` and never
+writes `routes-manifest.json`; Vercel's Next builder looks for that manifest
+inside `outputDirectory` and fails the production deploy. JSON takes no
+comments and Vercel rejects unknown keys -- a `//` key is an invalid-config
+error -- so the reason lives here instead of in the file.
+
 **`null` is not zero.** 22 counties have unresolvable ownership. Rendering them
 as 0 shades them "no cooperatives here" — the exact failure this project is
 about.
