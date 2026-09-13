@@ -52,6 +52,7 @@ import time
 from pathlib import Path
 
 import duckdb
+import numpy as np
 import pandas as pd
 
 import eligibility
@@ -140,6 +141,81 @@ def is_primary(v: dict) -> bool:
     )
 
 
+# Columns the fit never treats as covariates. Everything else that survives
+# analytic_sample() is one, which is how this stays in step with the registered
+# model's covariate set rather than repeating it and drifting.
+NON_COVARIATES = {"restore_h", "event_observed", "episode_id", "utility",
+                  "ipw_trimmed"}
+
+
+def fit_phreg(m: pd.DataFrame) -> dict:
+    """Fit the variant with statsmodels, unweighted.
+
+    Why this estimator and not the registered one: lifelines cannot fit 23 of
+    the 33 variants. Not collinearity -- the design is full rank with
+    correlation no worse than samples that do fit -- and not step length,
+    clustering, starting point or batch_mode; all were tried and all failed.
+    The outcome is heavily tied by construction (43,795 rows over 653 distinct
+    durations, the 15-minute grid of Amendment 2), and lifelines' Newton
+    iteration will not invert on these samples. statsmodels' PHReg fits the
+    same partial likelihood and converges in about 40 seconds.
+
+    Two differences from the registered fit, both forced and both material:
+
+    **Unweighted.** PHReg takes no case weights, so the coverage IPW is not
+    applied. The row SELECTION is still made by run_model.analytic_sample with
+    weighted=True, so the sample is the same rows the registered model would
+    use -- only the weighting inside the likelihood is dropped.
+
+    **Model-based intervals.** Passing groups= for a cluster-robust sandwich
+    returns an all-NaN covariance on these samples, so the reported interval is
+    the model-based one. Amendment 4 established that this kind of interval
+    under-covers at roughly 91.5% against a nominal 95%, which is why it is not
+    the registered interval and why no row here can carry a verdict.
+
+    The whole table uses this one estimator. A table mixing weighted lifelines
+    rows with unweighted statsmodels rows would have rows that cannot be
+    compared to each other, which is the one thing a sensitivity analysis must
+    not have.
+    """
+    from statsmodels.duration.hazard_regression import PHReg
+
+    if m.empty or m["episode_id"].nunique() < 2 or len(m) < 100:
+        return {"fitted": False, "reason": "no strata retain exposure variation"}
+    cols = [c for c in m.columns if c not in NON_COVARIATES]
+    if "is_q1" not in cols:
+        return {"fitted": False, "reason": "exposure column absent"}
+    try:
+        mod = PHReg(
+            m["restore_h"].to_numpy(float),
+            m[cols].to_numpy(float),
+            status=m["event_observed"].to_numpy(int),
+            strata=m["episode_id"].to_numpy(),
+            ties="efron",
+        )
+        r = mod.fit()
+    except Exception as exc:
+        return {"fitted": False, "reason": f"{type(exc).__name__}: {exc}"}
+
+    i = cols.index("is_q1")
+    lo, hi = np.exp(r.conf_int()[i])
+    if not np.isfinite([lo, hi]).all():
+        lo = hi = None
+    return {
+        "fitted": True,
+        "estimator": "statsmodels PHReg, Efron ties, stratified, UNWEIGHTED",
+        "interval": "model-based (not cluster-robust, not the registered bootstrap)",
+        "n": int(len(m)),
+        "events": int(m["event_observed"].sum()),
+        "episodes": int(m["episode_id"].nunique()),
+        "hazard_ratio": round(float(np.exp(r.params[i])), 4),
+        "ci_low_model_based": round(float(lo), 4) if lo is not None else None,
+        "ci_high_model_based": round(float(hi), 4) if hi is not None else None,
+        "p_value": float(r.pvalues[i]),
+        "terms": {c: round(float(np.exp(b)), 4) for c, b in zip(cols, r.params)},
+    }
+
+
 def run_variant(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame) -> dict:
     """Rebuild one variant end to end and fit the primary model to it."""
     t0 = time.time()
@@ -172,22 +248,10 @@ def run_variant(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame) -> d
     sample, sample_audit = run_model.analytic_sample(frame, weighted=True)
     n_events = int(sample["event_observed"].sum())
 
-    fit = run_model.fit_primary(frame, weighted=True)
-
-    # Non-convergence is recorded, not retried away. On the dst clock readings
-    # every remedy that leaves the estimator intact was tried by hand and all
-    # of them failed: reduced Newton steps (0.5, 0.25, 0.1 via fit_options),
-    # dropping the cluster-robust sandwich, and warm-starting from the std
-    # solution. The design matrix is full rank -- 8 of 8, with collinearity no
-    # worse than std's (0.7312 against 0.7310) on a sample 67 rows smaller --
-    # so lifelines' "high collinearity" message is misleading; the partial
-    # likelihood simply will not optimise here.
-    #
-    # The remedies NOT tried are the ones that would have produced a number by
-    # changing what is being estimated: a ridge penalizer, dropping a
-    # covariate, or loosening the convergence tolerance. A robustness row that
-    # looks like the others but came from a different estimator is worse than
-    # a missing row, so this stays missing.
+    # Row selection is the registered one -- analytic_sample(weighted=True)
+    # keeps exactly the rows the registered model would use. Only the weighting
+    # inside the likelihood is dropped, because PHReg cannot take case weights.
+    fit = fit_phreg(sample)
     converged = bool(fit.get("fitted"))
 
     return {
@@ -204,9 +268,10 @@ def run_variant(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame) -> d
         "events": fit.get("events"),
         "episodes": fit.get("episodes"),
         "pct_rows_retained": sample_audit.get("pct_rows_retained"),
+        "estimator": fit.get("estimator"),
         "hazard_ratio": fit.get("hazard_ratio"),
-        "ci_low_model_based": fit.get("ci_low"),
-        "ci_high_model_based": fit.get("ci_high"),
+        "ci_low_model_based": fit.get("ci_low_model_based"),
+        "ci_high_model_based": fit.get("ci_high_model_based"),
         "p_value": fit.get("p_value"),
         "power_for_hr_0.90": round(run_model.power_for(n_events), 4),
         "minimum_detectable_hr": round(run_model.detectable_hr(n_events), 4),
@@ -222,10 +287,52 @@ def cleanup(con: duckdb.DuckDBPyConnection) -> None:
         con.execute(f"DROP TABLE IF EXISTS {t}")
 
 
+M3 = Path(__file__).resolve().parent / "m3_results.json"
+
+# Paragraph separator, see the limitation text below.
+PARA = chr(10) + chr(10)
+
+
+def anchor() -> dict:
+    """What dropping the weights costs, stated rather than assumed.
+
+    The registered figures are read from m3_results.json, not refitted: that
+    fit took 18h 55m and is the single source of the verdict. The primary
+    specification also appears in this table, fitted the table's way, so the
+    two sit side by side and a reader can see the gap for themselves instead of
+    being asked to trust that it is small.
+    """
+    if not M3.exists():
+        return {"available": False}
+    d = json.loads(M3.read_text())
+    pr = d.get("primary_stratified_cox", {})
+    bs = d.get("bootstrap_interval", {})
+    return {
+        "available": True,
+        "registered": {
+            "estimator": "lifelines stratified Cox, IPW-weighted, cluster-robust",
+            "interval": "1000-resample cluster bootstrap over utilities (Amendment 4)",
+            "hazard_ratio": pr.get("hazard_ratio"),
+            "ci_low": bs.get("ci_low"),
+            "ci_high": bs.get("ci_high"),
+            "n": pr.get("n"),
+            "events": pr.get("events"),
+            "verdict": d.get("decision", {}).get("verdict"),
+        },
+        "note": (
+            "Compare the registered hazard ratio against this table's row for "
+            "the same primary specification. The difference between them is "
+            "what dropping the coverage weights costs on this data; the "
+            "difference in interval width is what dropping the bootstrap "
+            "costs. Neither row in this table carries the verdict."
+        ),
+    }
+
+
 def summarise(rows: list[dict]) -> dict:
     fitted = [r for r in rows if r.get("fitted") and r.get("hazard_ratio")]
     hrs = sorted(r["hazard_ratio"] for r in fitted)
-    primary = next((r for r in rows if r.get("is_primary")), None)
+    primaries = [r for r in rows if r.get("is_primary")]
     return {
         "variants_run": len(rows),
         "variants_fitted": len(fitted),
@@ -237,21 +344,51 @@ def summarise(rows: list[dict]) -> dict:
         "hazard_ratio_max": hrs[-1] if hrs else None,
         "hazard_ratio_median": hrs[len(hrs) // 2] if hrs else None,
         "any_variant_crosses_positive_threshold": any(h <= 0.90 for h in hrs),
-        "primary_hazard_ratio": primary.get("hazard_ratio") if primary else None,
-        "interval_basis": "model-based (stratified Cox), NOT the registered bootstrap",
-        "limitation": (
-            "No cluster bootstrap and no proportional-hazards test was run for "
-            "these variants. The registered interval is a 1000-resample cluster "
-            "bootstrap over utilities, which took 18h 55m for the primary fit "
-            "alone; repeating it across every variant is weeks of compute on "
-            "this hardware. Every interval in this file is therefore the "
-            "model-based one, which Amendment 4 established under-covers at "
-            "about 91.5% against a nominal 95%. A variant whose interval "
-            "excludes 1.0 has not overturned the null -- it carries the kind of "
-            "interval Amendment 4 rejected. These rows test the stability of "
-            "the POINT ESTIMATE across analyst choices. The registered interval "
-            "and the verdict belong to the primary specification alone."
-        ),
+        "primary_in_this_table": [
+            {"key": r["key"], "hazard_ratio": r.get("hazard_ratio")}
+            for r in primaries
+        ],
+        "anchor_registered_fit": anchor(),
+        "estimator": "statsmodels PHReg, Efron ties, stratified, UNWEIGHTED",
+        "interval_basis": "model-based",
+        # Paragraphs joined at runtime. PARA is chr(10) twice rather than an
+        # escape: writing this text through tooling has silently turned newline
+        # escapes into real line breaks twice, which broke the module both
+        # times. There is no backslash in this file for that to happen to.
+        "limitation": PARA.join([
+            "READ THIS BEFORE QUOTING ANY ROW. These rows are NOT the "
+            "registered specification and none of them carries a verdict. Two "
+            "differences, both forced.",
+
+            "(1) UNWEIGHTED. statsmodels PHReg takes no case weights, so the "
+            "coverage IPW the registered model applies is absent here. It is "
+            "used because lifelines, which does take weights, cannot fit 23 of "
+            "these 33 samples: reduced Newton steps, dropping the cluster "
+            "sandwich, dropping clustering, warm-starting from a converged "
+            "solution and both batch_mode settings were all tried and all "
+            "failed. The outcome is heavily tied by construction -- the "
+            "15-minute grid disclosed in Amendment 2 -- and lifelines will not "
+            "invert on it. Row selection is still the registered one, so these "
+            "are the same rows, differently weighted.",
+
+            "(2) MODEL-BASED INTERVALS, NOT THE REGISTERED BOOTSTRAP. The "
+            "registered interval is a 1000-resample cluster bootstrap over "
+            "utilities, which took 18h 55m for the primary fit alone; 33 of "
+            "those is weeks of compute on this hardware. A cluster-robust "
+            "sandwich was attempted instead and returns an all-NaN covariance "
+            "on these samples, so the interval here is model-based. Amendment "
+            "4 established that this kind of interval under-covers at roughly "
+            "91.5% against a nominal 95%. A row whose interval excludes 1.0 "
+            "has therefore NOT overturned the null -- it carries exactly the "
+            "interval Amendment 4 rejected.",
+
+            "What this table can show is whether the POINT ESTIMATE is stable "
+            "across the analyst choices section 6 names. Section 6 asks whether "
+            "the verdict survives those choices under the registered "
+            "specification, and that question cannot be answered with the "
+            "tooling available here -- see Amendment 6. The verdict belongs to "
+            "m3_results.json alone.",
+        ]),
     }
 
 
