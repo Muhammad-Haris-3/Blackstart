@@ -136,9 +136,9 @@ def coverage_weights(panel_months: int = 134) -> pd.DataFrame:
     return d[["fips", "p_observed", "ipw", "ipw_trimmed"]]
 
 
-def assemble(con: duckdb.DuckDBPyConnection) -> tuple[pd.DataFrame, dict]:
+def assemble(con: duckdb.DuckDBPyConnection, source: str = "matched_with_severity") -> tuple[pd.DataFrame, dict]:
     """The analysis frame, and a record of what went into it."""
-    src = "matched_with_severity"
+    src = source
     tables = {r[0] for r in con.execute("SHOW TABLES").fetchall()}
     if src not in tables:
         raise SystemExit(

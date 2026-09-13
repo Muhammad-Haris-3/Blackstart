@@ -82,15 +82,25 @@ def build_day_presence(con: duckdb.DuckDBPyConnection) -> None:
     )
 
 
-def build(con: duckdb.DuckDBPyConnection) -> None:
-    con.execute("DROP TABLE IF EXISTS event_eligibility")
+def build(
+    con: duckdb.DuckDBPyConnection,
+    src: str = "outage_events",
+    dst: str = "event_eligibility",
+) -> None:
+    """Apply the registered exclusions.
+
+    `src`/`dst` default to the primary tables, so the pre-registered path is
+    unchanged. analysis/robustness.py passes variant tables to re-run the
+    exclusions against an alternative segmentation without disturbing them.
+    """
+    con.execute(f"DROP TABLE IF EXISTS {dst}")
     con.execute(
         f"""
-        CREATE TABLE event_eligibility AS
+        CREATE TABLE {dst} AS
         WITH ev AS (
             SELECT e.*,
                    CAST(year(e.start_ts) AS INTEGER) * 100 + month(e.start_ts) AS ym
-            FROM outage_events e
+            FROM {src} e
         ),
         pres AS (
             SELECT fips, CAST(year AS INTEGER) * 100 + month AS ym
@@ -150,13 +160,13 @@ def build(con: duckdb.DuckDBPyConnection) -> None:
         """
     )
 
-    con.execute("ALTER TABLE event_eligibility ADD COLUMN bracketed BOOLEAN")
-    con.execute("UPDATE event_eligibility SET bracketed = has_prev_month AND has_next_month")
+    con.execute(f"ALTER TABLE {dst} ADD COLUMN bracketed BOOLEAN")
+    con.execute(f"UPDATE {dst} SET bracketed = has_prev_month AND has_next_month")
 
-    con.execute("ALTER TABLE event_eligibility ADD COLUMN eligible BOOLEAN")
+    con.execute(f"ALTER TABLE {dst} ADD COLUMN eligible BOOLEAN")
     con.execute(
-        """
-        UPDATE event_eligibility
+        f"""
+        UPDATE {dst}
         SET eligible = in_period AND not_territory AND not_ct_overlap
                        AND bracketed AND (corroborated OR right_censored)
         """

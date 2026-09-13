@@ -125,10 +125,18 @@ def derive(sev: pd.DataFrame, avail: dict) -> pd.DataFrame:
     return sev
 
 
-def attach(con: duckdb.DuckDBPyConnection, sev: pd.DataFrame) -> pd.DataFrame:
-    """Join severity to matched events on the county-day of the outage peak."""
+def attach(
+    con: duckdb.DuckDBPyConnection,
+    sev: pd.DataFrame,
+    matched: str = "storm_matched",
+) -> pd.DataFrame:
+    """Join severity to matched events on the county-day of the outage peak.
+
+    `matched` defaults to the registered primary join, so the pre-registered
+    path is unchanged; analysis/robustness.py passes a variant match table.
+    """
     con.register("sev", sev)
-    q = """
+    q = f"""
     WITH ep_class AS (
         SELECT episode_id,
                mode(event_type) AS modal_event_type,
@@ -144,7 +152,7 @@ def attach(con: duckdb.DuckDBPyConnection, sev: pd.DataFrame) -> pd.DataFrame:
         c.modal_event_type,
         c.measured_magnitude_kt,
         s.* EXCLUDE (fips, day)
-    FROM storm_matched m
+    FROM {matched} m
     LEFT JOIN ep_class c USING (episode_id)
     LEFT JOIN sev s
       ON s.fips = m.fips AND s.day = CAST(m.peak_ts AS DATE)

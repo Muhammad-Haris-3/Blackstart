@@ -90,17 +90,21 @@ def build_episodes(con: duckdb.DuckDBPyConnection) -> None:
     )
 
 
-def build_event_peaks(con: duckdb.DuckDBPyConnection) -> None:
+def build_event_peaks(
+    con: duckdb.DuckDBPyConnection,
+    src: str = "event_eligibility",
+    dst: str = "eligible_event_peaks",
+) -> None:
     """Eligible outage events with their peak instant as a timestamp.
 
     The peak, not the start, is the matching instant: the pre-registered
     outcome is measured from peak, and the start of an outage is contaminated
     by the storm still arriving.
     """
-    con.execute("DROP TABLE IF EXISTS eligible_event_peaks")
+    con.execute(f"DROP TABLE IF EXISTS {dst}")
     con.execute(
-        """
-        CREATE TABLE eligible_event_peaks AS
+        f"""
+        CREATE TABLE {dst} AS
         SELECT
             g.fips,
             g.event_seq,
@@ -115,14 +119,21 @@ def build_event_peaks(con: duckdb.DuckDBPyConnection) -> None:
             g.left_censored,
             g.right_censored,
             g.year
-        FROM event_eligibility g
+        FROM {src} g
         JOIN tick_index t ON t.tick_no = g.peak_tick
         WHERE g.eligible
         """
     )
 
 
-def match(con: duckdb.DuckDBPyConnection, clock: str, before: int, after: int, table: str) -> None:
+def match(
+    con: duckdb.DuckDBPyConnection,
+    clock: str,
+    before: int,
+    after: int,
+    table: str,
+    peaks: str = "eligible_event_peaks",
+) -> None:
     """Match each eligible event to episodes whose window contains its peak.
 
     An event can fall inside several episodes' windows -- storms overlap. The
@@ -145,7 +156,7 @@ def match(con: duckdb.DuckDBPyConnection, clock: str, before: int, after: int, t
                     p.peak_ts,
                     x.{b} + (x.{e} - x.{b}) / 2
                 )) AS dist_to_centre
-            FROM eligible_event_peaks p
+            FROM {peaks} p
             JOIN storm_episode_county sc ON sc.fips = p.fips
             JOIN storm_episode_extent x  ON x.episode_id = sc.episode_id
             WHERE p.peak_ts >= x.{b} - INTERVAL '{before}' HOUR
