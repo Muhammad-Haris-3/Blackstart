@@ -418,3 +418,87 @@ The point estimate needed no correction. The interval did. Reporting one and
 not the other, or quietly widening the interval by a fudge factor rather than
 fixing the variance estimator, would both have been easier and neither would
 have been defensible.
+
+---
+
+## Amendment 5 — 2026-09-13 — the negative control found confounding, which is not the same as finding nothing
+
+**Section 6 anticipated a clean falsification and did not get one.** The
+registered expectation was that income would separate the storm rows and *not*
+the blue-sky ones. Unlocked after the primary model, the income-stratified
+cells separate in both — and more steeply in the control.
+
+| Median restoration | Q1 <$52k | Q2 | Q3 | Q4 >$71k | Q1/Q4 |
+|---|---:|---:|---:|---:|---:|
+| Storm-linked | 1.50 h | 1.50 h | 1.50 h | 1.25 h | **1.20×** |
+| Blue-sky | 1.25 h | 1.00 h | 1.00 h | 0.75 h | **1.67×** |
+
+Read literally against the sentence in section 6, that is the failure
+condition. It is not, and the reason matters more than the result.
+
+### What those cells are, and what they cannot do
+
+They are **unadjusted marginal medians**. They hold nothing fixed: not the
+storm, not measured severity, not ownership, not population, not rurality. The
+registered estimand is none of those things — it is a *within-episode*
+comparison with all of them held fixed, which is why it exists.
+
+Blue-sky outages are equipment failures, animals, vehicles and planned work on
+calm days. A gradient there cannot be storm-response inequity, because there is
+no storm response involved. What it can be, and what the covariate profile of
+these counties says it is, is structural: poorer counties are more rural, with
+longer circuits, older plant and thinner crew coverage, and that shows up in
+every outage they have. The same gradient appears in the storm rows for the
+same reason, and the unadjusted storm figure cannot tell the two apart.
+
+So the control did exactly what a control is for. It demonstrated that the
+comparison almost anyone would run first — median duration by income quartile —
+returns an income effect that **adjustment does not support**: the registered
+estimand returns HR 0.96 with a bootstrap interval of [0.8831, 1.0400], at
+power 1.00 to detect HR 0.90 and a minimum detectable HR of 0.9731.
+
+Finding confounding is not the same as finding nothing, and it is not a design
+failure. It is the finding.
+
+### Where this amendment must not be allowed to go
+
+An amendment that reinterprets an inconvenient control result is exactly the
+move this document exists to prevent, so the reinterpretation is bounded here
+rather than left to judgement later.
+
+**The raw cells falsify nothing in either direction.** They were never capable
+of it. They are published because they are the honest starting point a reader
+would otherwise compute themselves, and because the gap between them and the
+adjusted estimate is the argument.
+
+**The registered falsification test was therefore never run.** Section 6's
+sentence describes an *association*, and the only version of it that can bear
+weight is the adjusted one: the primary model, unchanged in every respect,
+fitted to the blue-sky population.
+
+### What changes
+
+The negative control is restated as a model, not a table.
+
+**The test:** fit the registered stratified Cox — same covariates, same
+stratification, same cluster bootstrap over utilities — to the blue-sky
+population, and compare its income coefficient to the storm one.
+
+**The decision rule, fixed now:**
+
+| Outcome | Reading |
+|---|---|
+| Blue-sky interval includes 1.0 | Control passes. The storm null stands on its own terms. |
+| Blue-sky interval excludes 1.0, **same direction** as storm | **Design failure.** The model is picking up something common to both populations that is not storm response, and the storm estimate cannot be attributed to restoration behaviour. Reported as such, with the same prominence as any other result. |
+| Blue-sky interval excludes 1.0, opposite direction | Reported and not explained away. It would mean the specification behaves differently on the two populations and neither estimate is trustworthy without knowing why. |
+
+This test has not been run. Until it has, the M3 verdict stays what
+`analysis/m3_results.json` already calls it: provisional, alongside the
+robustness conditions section 6 imposes across the 27 segmentation sets, the
+three join windows and both clock readings.
+
+### What does not change
+
+The estimand, the exclusions, the model, the decision thresholds and the
+verdict are untouched. Amendment 5 adds a test and states its rule in advance;
+it revises no number and lowers no bar.

@@ -55,6 +55,7 @@ import {
   HATCH as HATCH_INK,
   HATCH_BG,
   SURFACE_RAISED,
+  INK_MUTED,
   RULE_STRONG,
   RULE_FAINT,
   MAP_EDGE,
@@ -448,22 +449,33 @@ function Tooltip({ hover, metric }: { hover: Hover; metric: Metric }) {
   const raw = metric === "share" ? c.share : c.noniou;
 
   return (
+    // Opaque, not bg-white/97: a translucent white box painted the theme's ink
+    // on top of it, which in dark mode is light-on-light and unreadable. The
+    // surface and the border both come from the theme now. A tooltip is the one
+    // place this system allows a shadow -- it floats over a dense choropleth and
+    // a rule alone does not lift it off 3,144 adjacent fills.
     <div
-      className="pointer-events-none absolute z-10 w-56 rounded-md border bg-white/97 px-3 py-2 text-xs shadow-lg"
-      style={{ left: x + 14, top: y + 14, borderColor: RULE_STRONG }}
+      className="pointer-events-none absolute z-10 w-60 rounded-md border px-3 py-2.5 text-[13px]"
+      style={{
+        left: x + 14,
+        top: y + 14,
+        background: SURFACE_RAISED,
+        borderColor: RULE_STRONG,
+        boxShadow: "0 8px 24px rgb(0 0 0 / 0.28)",
+      }}
       role="tooltip"
     >
-      <div className="font-semibold" style={{ color: INK }}>
+      <div className="text-sm font-semibold" style={{ color: INK }}>
         {c.name ?? c.fips}
         {c.st ? `, ${c.st}` : ""}
       </div>
 
       <dl
-        className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5"
-        style={{ color: INK_SOFT }}
+        className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1"
+        style={{ color: INK_MUTED }}
       >
         <dt>{metric === "share" ? "Coverage" : "Non-IOU share"}</dt>
-        <dd className="text-right font-medium" style={{ color: INK }}>
+        <dd className="text-right font-semibold" style={{ color: INK }}>
           {raw === null ? (
             <span style={{ color: HATCH_INK }}>not resolvable</span>
           ) : (
@@ -474,21 +486,27 @@ function Tooltip({ hover, metric }: { hover: Hover; metric: Metric }) {
         {metric === "share" && c.months !== null && (
           <>
             <dt>Months seen</dt>
-            <dd className="text-right">{c.months} of 134</dd>
+            <dd className="text-right font-semibold" style={{ color: INK }}>
+              {c.months} of 134
+            </dd>
           </>
         )}
 
         {c.income !== null && (
           <>
             <dt>Median income</dt>
-            <dd className="text-right">${c.income.toLocaleString()}</dd>
+            <dd className="text-right font-semibold" style={{ color: INK }}>
+              ${c.income.toLocaleString()}
+            </dd>
           </>
         )}
 
         {c.pop !== null && (
           <>
             <dt>Population</dt>
-            <dd className="text-right">{c.pop.toLocaleString()}</dd>
+            <dd className="text-right font-semibold" style={{ color: INK }}>
+              {c.pop.toLocaleString()}
+            </dd>
           </>
         )}
       </dl>

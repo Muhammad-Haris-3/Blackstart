@@ -316,8 +316,10 @@ export default function NegativeControl({
 
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 rounded-md border bg-white/97 px-3 py-2 text-xs shadow-lg"
-          style={{ left: hover.x + 14, top: hover.y + 14, borderColor: RULE }}
+          className="pointer-events-none absolute z-10 rounded-md border px-3 py-2.5 text-[13px]"
+          style={{
+            background: PAPER_RAISED,
+            boxShadow: "0 8px 24px rgb(0 0 0 / 0.28)", left: hover.x + 14, top: hover.y + 14, borderColor: RULE }}
           role="tooltip"
         >
           <div className="flex items-center gap-2 font-semibold" style={{ color: INK }}>

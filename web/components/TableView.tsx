@@ -179,7 +179,7 @@ export default function TableView({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={id}
-        className="inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-white"
+        className="inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors"
         style={{ borderColor: RULE, color: INK_SOFT, background: SURFACE }}
       >
         <span
