@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import ThemeToggle, { THEME_INIT } from "./ThemeToggle";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -65,11 +67,41 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // data-theme is rendered rather than left off: every colour in globals.css
+    // is scoped to a theme, so an unset attribute would serve an unstyled page
+    // to anyone without JavaScript. THEME_INIT upgrades it from localStorage
+    // during parse, before the body paints.
+    //
+    // suppressHydrationWarning covers exactly one intended mismatch: THEME_INIT
+    // rewrites data-theme before React hydrates, so the server's "dark" and a
+    // light reader's "light" disagree by design. Without it the only symptom
+    // is a hydration error logged on every light-mode load, which buries real
+    // ones. It suppresses this element only, not its children.
     <html
       lang="en"
+      data-theme="dark"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* Not next/script: beforeInteractive does not block paint, which is
+            the one thing this has to do. Inline and first in the body, it runs
+            while the rest of the document is still being parsed. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <header className="site-header">
+          <Link href="/" className="brand">
+            Black<span>start</span>
+          </Link>
+          <div className="header-meta">
+            <span>249M observations · 2014–2025</span>
+            <Link href="/methodology" className="header-link">
+              Methodology
+            </Link>
+            <ThemeToggle />
+          </div>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

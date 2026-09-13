@@ -26,7 +26,7 @@ import {
   INK_SOFT,
   INK_MUTED as MUTED,
   RULE,
-  PAPER as SURFACE,
+  SURFACE,
 } from "@/lib/tokens";
 
 export interface TableCell {

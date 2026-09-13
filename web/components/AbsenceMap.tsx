@@ -48,13 +48,16 @@ const WIDTH = 975;
 const HEIGHT = 610;
 
 import {
-  PAPER as SURFACE,
+  GROUND,
+  SURFACE,
   INK,
   INK_SOFT,
   HATCH as HATCH_INK,
+  HATCH_BG,
+  SURFACE_RAISED,
   RULE_STRONG,
   RULE_FAINT,
-  CARD,
+  MAP_EDGE,
 } from "@/lib/tokens";
 
 interface Props {
@@ -217,8 +220,8 @@ export default function AbsenceMap({
               className="px-3 py-1.5 transition-colors"
               style={
                 metric === key
-                  ? { background: INK, color: SURFACE }
-                  : { background: CARD, color: INK_SOFT }
+                  ? { background: INK, color: GROUND }
+                  : { background: SURFACE_RAISED, color: INK_SOFT }
               }
             >
               {METRICS[key].label}
@@ -243,13 +246,13 @@ export default function AbsenceMap({
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(45)"
           >
-            <rect width={5} height={5} fill={SURFACE} />
+            <rect width={5} height={5} style={{ fill: HATCH_BG }} />
             <line
               x1={0}
               y1={0}
               x2={0}
               y2={5}
-              stroke={HATCH_INK}
+              style={{ stroke: HATCH_INK }}
               strokeWidth={1.4}
             />
           </pattern>
@@ -271,8 +274,12 @@ export default function AbsenceMap({
               <path
                 key={fips}
                 d={d}
-                fill={missing ? "url(#nodata)" : RAMP[bandIndex(value, spec.breaks)]}
-                stroke={missing ? HATCH_INK : CARD}
+                style={{
+                  fill: missing
+                    ? "url(#nodata)"
+                    : RAMP[bandIndex(value, spec.breaks)],
+                  stroke: missing ? HATCH_INK : MAP_EDGE,
+                }}
                 strokeWidth={missing ? 0.5 : 0.18}
                 onMouseEnter={(e) => {
                   if (!county) return;

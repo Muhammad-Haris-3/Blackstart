@@ -92,7 +92,22 @@ export function parseCoverage(payload: CoveragePayload): Map<string, County> {
 // rather than 100: at 100 the palest band sits so close to the page surface
 // that the country loses its silhouette, and a choropleth whose landmass you
 // cannot find is not recessive, it is broken.
-export const RAMP = ["#b7d3f6", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"];
+/**
+ * The sequential ramp, as custom properties rather than literals.
+ *
+ * Each theme authors its own five steps in globals.css, in the direction its
+ * ground requires: pale -> deep on light, dim -> bright on dark. A sequential
+ * ramp cannot simply be inverted, so these resolve per theme at paint time.
+ * Consumers must use them in a CSS context -- `style={{ fill }}`, not the SVG
+ * `fill` attribute, which is not CSS and does not resolve var().
+ */
+export const RAMP = [
+  "var(--data-1)",
+  "var(--data-2)",
+  "var(--data-3)",
+  "var(--data-4)",
+  "var(--data-5)",
+];
 
 export interface MetricSpec {
   label: string;

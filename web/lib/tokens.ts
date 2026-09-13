@@ -1,42 +1,46 @@
 /**
- * The palette, once.
+ * The palette, as references rather than values.
  *
- * These values are declared canonically as custom properties in
- * `app/globals.css`, which also carries the reasoning behind them. This module
- * mirrors them for TypeScript because SVG presentation attributes -- `fill`,
- * `stroke` -- are not CSS and do not resolve `var()`. The map is several
- * thousand such attributes, so it needs literals.
+ * Every colour is authored once in `app/globals.css`, twice over — the dark
+ * theme on `:root` and the light theme on `:root[data-theme="light"]` — and
+ * these are `var()` references into that. Nothing here is a literal, because a
+ * literal cannot change when the reader flips the toggle.
  *
- * Use `var(--token)` directly in `style={{ }}` objects, which are real CSS.
- * Import from here only where an SVG attribute or a computed string needs the
- * literal. If you change a value, change it in globals.css first.
+ * The constraint that follows: these must be used in a CSS context. React's
+ * `style={{ }}` is real CSS and resolves them; SVG presentation attributes
+ * (`fill="…"`, `stroke="…"`) are not CSS and will render the string verbatim.
+ * The map therefore paints its counties through `style`, not through `fill` —
+ * see the comment on RAMP in lib/coverage.ts.
  */
 
-/** Ground the page is printed on. */
-export const PAPER = "#faf9f7";
-/** A panel lifted a half-step without a shadow. */
-export const PAPER_RAISED = "#fdfdfc";
+/** The ground the page is printed on. */
+export const GROUND = "var(--ground)";
+/** A panel separated from the ground by a half-step, never by a shadow. */
+export const SURFACE = "var(--surface)";
+export const SURFACE_RAISED = "var(--surface-raised)";
 /** Chips and inset labels. */
-export const PAPER_SUNK = "#f0efec";
-/** The one true white, beneath figures that need maximum contrast. */
-export const CARD = "#ffffff";
+export const SURFACE_SUNK = "var(--surface-sunk)";
 
-export const INK = "#111418";
-export const INK_SOFT = "#52514e";
-export const INK_MUTED = "#6f6d68";
+export const INK = "var(--ink)";
+export const INK_SOFT = "var(--ink-soft)";
+export const INK_MUTED = "var(--ink-muted)";
 
-export const RULE = "#e4e1db";
-export const RULE_STRONG = "#d8d5cf";
-export const RULE_FAINT = "#eeece7";
+export const RULE = "var(--rule)";
+export const RULE_STRONG = "var(--rule-strong)";
+export const RULE_FAINT = "var(--rule-faint)";
 
 /**
- * The hatch for "not resolvable" -- 22 counties with no ownership match.
- * Deliberately outside the sequential ramp: a county that could not be
- * resolved must never read as a low value. Grey, not a tint of the data.
+ * The hatch for "not resolvable" — 22 counties with no ownership match.
+ * Deliberately outside the sequential ramp in both themes: a county that could
+ * not be resolved must never read as a low value.
  */
-export const HATCH = "#6f6d68";
-export const HATCH_BG = "#f7f6f3";
-export const HATCH_FG = "#eceae5";
+export const HATCH = "var(--hatch)";
+export const HATCH_BG = "var(--hatch-bg)";
+export const HATCH_FG = "var(--hatch-fg)";
 
-/** The palest blue that still reads as deliberate; tints a comparison panel. */
-export const DATA_WASH = "#f3f6fc";
+/** Hairline between adjacent counties, drawn in the ground colour. */
+export const MAP_EDGE = "var(--map-edge)";
+
+/** Tints the one panel carrying a comparison. The palest step that still reads
+ *  as deliberate on its ground. */
+export const DATA_WASH = "var(--data-wash)";

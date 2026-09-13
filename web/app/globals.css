@@ -1,122 +1,142 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   BLACKSTART — a study on paper.
+   BLACKSTART — a study, in two grounds.
 
    The subject is absence: the counties America's outage record cannot see.
-   A page about what is missing should not decorate itself, so the rule here
-   is narrower than "use restraint":
+   A page about what is missing should not decorate itself, so the governing
+   rule is narrower than "use restraint":
 
        THE ONLY COLOUR ON THIS PAGE BELONGS TO THE DATA.
 
    Blues carry what was measured. A grey hatch carries what could not be
-   resolved. Everything else -- headings, rules, chrome, labels, the figures
-   in every table -- is ink on paper. There is no brand accent, no call-to-
-   action colour, nothing tinted for emphasis. If something on this page is
-   coloured, it is because a number put it there.
+   resolved. Everything else — headings, rules, chrome, labels, every figure
+   in every table — is ink on ground. There is no brand accent and nothing is
+   tinted for emphasis. If something here is coloured, a number put it there.
 
-   That is also why the page does not follow the system theme. The sequential
-   ramp and the hatch are calibrated against a warm off-white; inverting the
-   ground would leave the ramp legible and the hatch shouting, and a data
-   graphic that changes meaning with an OS setting is worse than one that
-   picks a side. This picks a side.
+   ── Why two themes, and why they are not one theme inverted ───────────────
+   Dark is the default, as in Bellwether and GridCast. But the choropleth is a
+   sequential ramp, and a sequential ramp cannot be inverted: on paper it runs
+   pale→deep, because deeper ink reads as more. On a dark ground that ordering
+   collapses — the deepest blue disappears into the background and the map
+   reads backwards. So each theme carries its own five-step ramp, authored in
+   the direction that ground requires: pale→deep on light, dim→bright on dark.
+   Same data, same breaks, opposite lightness travel.
 
-   Structure: a centred measure, no rail, no cards floating on shadows.
-   Hairline rules do the organising, the way they do in a printed report.
-   Elevation is deliberately absent -- surfaces separate by rule and by a
-   half-step of paper, never by a drop shadow.
+   The hatch moves with it. It must never sit inside the ramp: the 22 counties
+   with no ownership match are drawn as a grey diagonal so they cannot be read
+   as a low value. Rendering them as zero would say "no cooperatives here",
+   which is the exact failure this project exists to expose.
 
-   Layout:  centred measure (64rem), generous gutters
-   Colour:  warm paper · graphite ink · hairline rules · data-only colour
-   Motion:  one easing curve, short, used for state and never for arrival
+   ── Structure ─────────────────────────────────────────────────────────────
+   A centred measure under a thin fixed masthead. No rail — Bellwether has the
+   rail, and this is a document rather than an instrument. Hairline rules do
+   the organising, the way they do in a printed report. Elevation is
+   deliberately absent: surfaces separate by rule and a half-step of ground,
+   never by a drop shadow.
+
+   Colour:  ground · ink · hairline rules · data-only colour, per theme
+   Motion:  one curve, used for state and never for arrival
    ═══════════════════════════════════════════════════════════════════════════ */
 
-:root {
-  /* ── paper ─────────────────────────────────────────────────────────────
-     Four steps, warm rather than blue-grey, so the Blues ramp reads as the
-     only cool thing on the page. `--paper` is the ground; `--paper-raised`
-     lifts a panel by a half-step without a shadow; `--paper-sunk` is for
-     chips and inset labels; `--card` is the one true white, used where a
-     figure needs maximum contrast beneath it. */
-  --paper:        #faf9f7;
-  --paper-raised: #fdfdfc;
-  --paper-sunk:   #f0efec;
-  --card:         #ffffff;
+/* ─────────────────────────────────────────────────────── dark (the default) */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-  /* ── ink ───────────────────────────────────────────────────────────────
-     Three weights. Anything below --ink-muted failed AA on this ground and
-     is not in the ramp: the faintest text here is still readable text. */
+  /* Cool graphite rather than Bellwether's warm near-black: the data here is
+     Blues, and a warm ground would make every measured value look tinted. */
+  --ground:        #0f1216;
+  --ground-deep:   #0a0d10;
+  --surface:       #161a20;
+  --surface-raised:#1c2128;
+  --surface-sunk:  #12161b;
+
+  --ink:       #e8eaed;
+  --ink-soft:  #b3b8c0;
+  --ink-muted: #8b919b;
+
+  --rule:        #262b33;
+  --rule-strong: #363c46;
+  --rule-faint:  #1d222a;
+
+  /* Sequential ramp, dim → bright. Band 5 is the brightest because on a dark
+     ground brightness is what reads as "more". */
+  --data-1: #1c3a5e;
+  --data-2: #2d6099;
+  --data-3: #4189d4;
+  --data-4: #6fb0ea;
+  --data-5: #a8d1fb;
+  --data-wash: #14202e;
+
+  --hatch:    #8b919b;
+  --hatch-bg: #161a20;
+  --hatch-fg: #262b33;
+
+  /* The county borders. Hairlines drawn in the ground colour so adjacent
+     bands separate without a white grid crawling over the map. */
+  --map-edge: #0f1216;
+}
+
+/* ───────────────────────────────────────────────────────────────────── light */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --ground:        #faf9f7;
+  --ground-deep:   #f3f2ef;
+  --surface:       #ffffff;
+  --surface-raised:#fdfdfc;
+  --surface-sunk:  #f0efec;
+
   --ink:       #111418;
   --ink-soft:  #52514e;
   --ink-muted: #6f6d68;
 
-  /* ── rules — the organising device ─────────────────────────────────────
-     This page separates things with lines, not with elevation. Three
-     weights: --rule for structure, --rule-strong where a boundary must be
-     felt (map frame, tooltip edge), --rule-faint for the inside of a table
-     where a full rule would stripe the figures. */
   --rule:        #e4e1db;
   --rule-strong: #d8d5cf;
   --rule-faint:  #eeece7;
 
-  /* ── data ──────────────────────────────────────────────────────────────
-     The only colour in the system. The five-step sequential Blues ramp is
-     authored in lib/coverage.ts, because the band breaks and the ramp are
-     one decision and belong together; it is mirrored here for the chrome
-     that has to sit beside it. --data-wash tints the one panel that carries
-     a comparison, and is the palest blue that still reads as deliberate.
-
-     --hatch is NOT a colour in the ramp, and that is the point. The 22
-     counties with no ownership match are drawn as a grey diagonal hatch so
-     they can never be mistaken for a low value. Rendering them as zero would
-     say "no cooperatives here", which is the exact failure this project
-     exists to expose. */
-  --data-1:    #b7d3f6;
-  --data-2:    #86b6ef;
-  --data-3:    #3987e5;
-  --data-4:    #1c5cab;
-  --data-5:    #0d366b;
+  /* Sequential ramp, pale → deep. The original calibration, unchanged. */
+  --data-1: #b7d3f6;
+  --data-2: #86b6ef;
+  --data-3: #3987e5;
+  --data-4: #1c5cab;
+  --data-5: #0d366b;
   --data-wash: #f3f6fc;
-  --hatch:     #6f6d68;
-  --hatch-bg:  #f7f6f3;
-  --hatch-fg:  #eceae5;
 
-  /* ── type ──────────────────────────────────────────────────────────────
-     One family. Tabular figures everywhere, set globally rather than per
-     component: every number on this page sits in a column that is compared
-     against the number above it, and proportional digits make that column
-     lie by a few pixels. */
+  --hatch:    #6f6d68;
+  --hatch-bg: #f7f6f3;
+  --hatch-fg: #eceae5;
+
+  --map-edge: #ffffff;
+}
+
+/* ──────────────────────────────────────────────────────────── shared tokens */
+:root {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
     monospace;
 
-  /* ── scale ─────────────────────────────────────────────────────────────
-     A 4px base. --measure is the reading column; figures and maps are
-     allowed to exceed it, prose never is. */
-  --space-1:  4px;
-  --space-2:  8px;
-  --space-3:  12px;
-  --space-4:  16px;
-  --space-6:  24px;
-  --space-8:  32px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
   --space-12: 48px;
   --space-16: 64px;
 
-  --measure: 64rem;
-  --gutter:  1.5rem;
-  --radius:  3px;
+  --measure: 72rem;
+  --header-h: 52px;
+  --radius: 4px;
 
-  /* ── motion ────────────────────────────────────────────────────────────
-     One curve, one duration, used for hover and selection only. Nothing on
-     this page animates on arrival: a figure that fades in is a figure the
-     reader has to wait for, and there are 3,144 of them on the map. */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --transition: 140ms var(--ease);
 }
 
 @theme inline {
-  --color-background: var(--paper);
+  --color-background: var(--ground);
   --color-foreground: var(--ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -127,43 +147,206 @@
 }
 
 html {
-  color-scheme: light;
-  background: var(--paper);
+  background: var(--ground);
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
-  /* See --font-sans above: the columns are the reason. */
+  /* Every number here sits in a column compared against the one above it, and
+     proportional digits make that column lie by a few pixels. */
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-wrap: pretty;
 }
 
-/* Headings are set tighter than the body and never coloured. Hierarchy comes
-   from size and weight, so that colour stays available to mean "this is data". */
-h1, h2, h3, h4 {
-  line-height: 1.2;
-  letter-spacing: -0.011em;
-  text-wrap: balance;
-  color: var(--ink);
+/* The ground is not flat. A graph-paper grid at the edge of visibility, which
+   is what a study gets instead of Bellwether's drifting modular grid — it does
+   not move, because nothing on this page should move while it is being read. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--rule-faint) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule-faint) 0 1px, transparent 1px);
+  background-size: 72px 72px;
+  opacity: 0.55;
 }
 
-/* The keyboard path has to be visible on a page whose content is a map of
-   3,144 tab stops. Ink rather than the browser default blue, because blue
-   means "measured value" here. */
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* Blue means "measured value" on this page, so the focus ring is ink. */
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
   border-radius: 1px;
 }
 
-/* Honour a reader who has asked for less movement: the transitions here are
-   small enough that removing them costs nothing. */
+/* ════════════════════════════════════════════════════════════════ masthead */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand span {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.header-link {
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.header-link:hover {
+  color: var(--ink);
+}
+
+/* ═════════════════════════════════════════════════════════════════ toggle */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+/* Which label shows is decided by CSS from the root attribute, not by React
+   state — state starts at the server's guess and corrects after hydration,
+   which moves the flash from the page onto the control. Both labels are in the
+   markup and the inactive one is removed, so a screen reader announces only
+   the live one and no aria-label is needed. */
+:root[data-theme="light"] .theme-when-light { display: none; }
+:root:not([data-theme="light"]) .theme-when-dark { display: none; }
+.theme-when-light,
+.theme-when-dark { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ═══════════════════════════════════════════════════════════════ structure */
+
+.measure {
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-16);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.standfirst {
+  max-width: 46rem;
+  font-size: 17px;
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+
+/* Sections are separated by a rule with the section's ordinal sitting on it —
+   the printed-report device, and the reason this page needs no cards. */
+.section-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-16) 0 var(--space-8);
+  color: var(--ink-muted);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.section-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.site-footer {
+  border-top: 1px solid var(--rule);
+  padding: var(--space-8) var(--space-6) var(--space-16);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.site-footer a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-strong);
+  transition: border-color var(--transition);
+}
+
+.site-footer a:hover {
+  border-color: var(--ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
