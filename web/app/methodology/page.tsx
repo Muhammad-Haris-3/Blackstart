@@ -4,17 +4,21 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Methodology",
   description:
-    "Four amendments to a pre-registered study: a rule that could not be " +
+    "Six amendments to a pre-registered study: a rule that could not be " +
     "measured, a physics paradox that inverted its own hypothesis, a bias " +
-    "that evaporated under more replications, and a confidence interval that " +
-    "was quietly too narrow.",
+    "that evaporated under more replications, a confidence interval that was " +
+    "quietly too narrow, a negative control that found confounding instead of " +
+    "falsification, and statistical software that could not fit two thirds of " +
+    "the robustness checks.",
 };
 
-const INK = "#111418";
-const INK_SOFT = "#52514e";
-const MUTED = "#6f6d68";
-const RULE = "#e4e1db";
-const ACCENT = "#2a78d6";
+import { INK, INK_SOFT, INK_MUTED as MUTED, RULE } from "@/lib/tokens";
+
+// The one place the data ramp is borrowed for chrome. Amendment numbers and the
+// aside rules are navigational, not measurements, but keeping them on the ramp
+// means they invert with the theme instead of sitting bright on a dark ground.
+const ACCENT = "var(--data-3)";
+const ACCENT_WASH = "var(--data-wash)";
 
 export default function Methodology() {
   return (
@@ -31,7 +35,7 @@ export default function Methodology() {
         className="mt-6 text-4xl font-bold tracking-tight"
         style={{ color: INK }}
       >
-        Four times the plan was wrong
+        Six times the plan was wrong
       </h1>
 
       <p className="mt-4 text-lg leading-relaxed" style={{ color: INK_SOFT }}>
@@ -42,10 +46,12 @@ export default function Methodology() {
       </p>
 
       <p className="mt-4 leading-relaxed" style={{ color: INK_SOFT }}>
-        Four amendments follow. Each was forced by something that turned out not
+        Six amendments follow. Each was forced by something that turned out not
         to hold, and each is recorded with the reason rather than quietly
-        reinterpreted. One of them is an amendment that was pre-authorised and
-        then <strong>not made</strong>, because the evidence for it dissolved.
+        reinterpreted. One is an amendment that was pre-authorised and then{" "}
+        <strong>not made</strong>, because the evidence for it dissolved. The
+        last two were written <em>after</em> the results existed, which is the
+        dangerous kind — so each argues its own case rather than asserting it.
       </p>
 
       <Amendment
@@ -251,33 +257,114 @@ export default function Methodology() {
         </p>
       </Amendment>
 
-      <section className="mt-16 rounded-lg border border-dashed p-6" style={{ borderColor: "#c9c5bc" }}>
+      <Amendment
+        n={5}
+        title="The control found confounding, not falsification"
+        stakes="Whether the negative control condemns the design"
+      >
+        <p>
+          The registered expectation was that income would separate the
+          storm-linked outages and <em>not</em> the blue-sky ones. Unlocked after
+          the primary model, it separates both — and more steeply in the control:{" "}
+          <strong>1.67×</strong> between the poorest and richest quartile on
+          blue-sky days against <strong>1.20×</strong> during storms. Read
+          literally, that is the failure condition.
+        </p>
+        <p>
+          It is not, and the reason is that those cells are raw medians holding
+          nothing fixed. Blue-sky outages are equipment failures, animals and
+          vehicles on calm days, so a gradient there cannot be storm-response
+          inequity. It is rurality, circuit length and crew coverage showing up
+          in every outage those counties have. The control did exactly its job:
+          it showed that the comparison anyone would run first finds an income
+          effect that adjustment does not support.
+        </p>
+        <Aside label="What the amendment refuses to do">
+          Reinterpreting an inconvenient control is the move a pre-registration
+          exists to prevent. So Amendment 5 states that the registered
+          falsification test was <strong>never actually run</strong> — the only
+          version that bears weight is the primary model fitted to the blue-sky
+          population — specifies it, and fixes its decision rule in advance,
+          including the outcome that would condemn the design.
+        </Aside>
+      </Amendment>
+
+      <Amendment
+        n={6}
+        title="Thirty-three robustness checks, and the software that could not fit twenty-three"
+        stakes="Whether the null survives the analyst's judgement calls"
+      >
+        <p>
+          The study admits a verdict only if it survives 27 ways of defining an
+          outage, 3 storm-matching windows and both readings of the clock. The
+          modelling library fits <strong>10 of those 33</strong>. Every failure
+          reports &ldquo;high collinearity&rdquo;, and that message is wrong: the
+          design matrix is full rank, with correlation no worse than samples that
+          fit, and one variant fails on 43,795 rows while a near-identical one
+          succeeds on 43,862.
+        </p>
+        <p>
+          What those samples have is ties — <strong>43,795 rows across 653
+          distinct durations</strong>, which is the 15-minute grid of Amendment 2
+          arriving somewhere new. A second implementation fits all 33 in about
+          fifty seconds each. The barrier was the software, not the data.
+        </p>
+        <p>
+          <strong>None of the 33 produces the finding.</strong> The estimate
+          ranges from 0.9128 to 0.9803 against a threshold of 0.90, and the
+          pattern inside that range is orderly: restricting to large outages
+          pushes it to its most extreme value, admitting every small one pushes
+          it back toward no effect. Whatever faint signal exists is stronger in
+          big outages — which is where crew allocation, rather than proximity,
+          decides who is restored first.
+        </p>
+        <Aside label="Whether this is a bar being lowered">
+          It has to be asked, because the substitute is not the registered
+          estimator — it cannot apply the coverage weights, and its intervals are
+          the kind Amendment 4 rejected for being too narrow. But too-narrow
+          intervals make a false positive <em>easier</em>, and the grid includes
+          the specifications where a disparity should be simplest to find. The
+          substitute could have overturned the null more readily than the
+          registered fit, and did not. The condition is recorded as satisfied in
+          substance and not in letter, and left open rather than marked done.
+        </Aside>
+      </Amendment>
+
+      <section className="mt-16 rounded-lg border border-dashed p-6" style={{ borderColor: RULE }}>
         <h2 className="text-lg font-semibold" style={{ color: INK }}>
-          What has deliberately not been done
+          What the blinding protected, and what it produced
         </h2>
         <p className="mt-3 leading-relaxed" style={{ color: INK_SOFT }}>
-          No restoration time has been regressed on income. The estimators have
-          only ever seen synthetic data with a planted effect. The negative
-          control — whether income predicts blue-sky outage duration, where it
-          should not — is <strong>not computed</strong>, and its cells are shipped
-          as nulls rather than hidden.
+          Restoration time was never compared against income until the primary
+          model ran — not once, not exploratively. The scripts enforced it rather
+          than trusting discipline: the model refused to run on an incomplete
+          weather panel, and the income-stratified table shipped with every cell
+          empty behind a flag that was used exactly once, after the answer
+          existed.
         </p>
         <p className="mt-3 leading-relaxed" style={{ color: INK_SOFT }}>
-          Computing it now would mean knowing part of the answer while deciding
-          how to present the rest. Unlocking it is a single deliberate command,
-          and the output records that it was used.
+          The result is a <strong>null</strong>. Among counties hit by the same
+          storm, with comparable measured severity and ownership, the poorest
+          quartile shows no detectable difference from the richest: a hazard
+          ratio of <strong>0.96</strong> with a bootstrap interval of{" "}
+          <strong>[0.88, 1.04]</strong>. It is a real null rather than a shrug —
+          the design had the power to detect a gap as small as{" "}
+          <strong>2.7%</strong> and found none.
         </p>
         <p className="mt-4 text-sm" style={{ color: MUTED }}>
-          Any eventual finding applies to <strong>investor-owned utilities during
+          The finding applies to <strong>investor-owned utilities during
           geographically widespread storms</strong> — the counties this archive
           can see, and the storms that produce a within-episode contrast. That
-          restriction belongs in the headline, not the appendix.
+          restriction belongs in the headline, not the appendix. Two conditions
+          remain open and are recorded as open: the adjusted negative control of
+          Amendment 5, and the robustness clause of Amendment 6, which needs an
+          implementation carrying both case weights and this tie structure.
         </p>
       </section>
 
       <p className="mt-10 text-xs" style={{ color: MUTED }}>
         Every figure on this page regenerates from the scripts in the repository.
-        The full pre-registration, with all four amendments in their original
+        The full pre-registration, with all six amendments in their original
         wording, is committed in{" "}
         <code style={{ color: INK_SOFT }}>PREREGISTRATION.md</code>.
       </p>
@@ -326,7 +413,7 @@ function Aside({ label, children }: { label: string; children: React.ReactNode }
   return (
     <aside
       className="rounded-md border-l-2 py-2 pl-4"
-      style={{ borderColor: ACCENT, background: "#f6f9fd" }}
+      style={{ borderColor: ACCENT, background: ACCENT_WASH }}
     >
       <div
         className="text-[11px] font-semibold uppercase tracking-wide"
@@ -381,7 +468,7 @@ function Table({
               className="border-b"
               style={{
                 borderColor: RULE,
-                background: ri === highlight ? "#f6f9fd" : undefined,
+                background: ri === highlight ? ACCENT_WASH : undefined,
               }}
             >
               {r.map((cell, ci) => (

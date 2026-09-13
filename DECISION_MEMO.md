@@ -86,14 +86,20 @@ These are the parts a sceptical reader should check first.
 `PREREGISTRATION.md` fixes the question, the sample, the model and the decision
 rule. It was written while the event table was still a parameter sweep with no
 income data attached. Anything that changed afterwards is a **numbered
-amendment with its reason recorded** — there are four, and the original text
-stays in version history.
+amendment with its reason recorded** — there are six, and the original text
+stays in version history. Two of them were written after the results existed,
+which is the dangerous kind, so each argues its own case rather than asserting
+it: Amendment 5 states plainly that the test it discusses was never actually
+run, and Amendment 6 explains why the substitute it authorises is *harder* on
+the result, not easier.
 
-**No result has been looked at.** Until the model run that is in progress as
-this memo is written, restoration time had **never** been compared against
-income — not once, not exploratively. The scripts enforce it: the model refuses
-to run on an incomplete weather panel, and the income-stratified table ships
-with every cell empty and requires an explicit unlock flag.
+**Nothing was looked at until the method was fixed.** Restoration time was
+never compared against income — not once, not exploratively — until the primary
+model ran, months of work after the rules were written down. The scripts
+enforced it rather than trusting discipline: the model refuses to run on an
+incomplete weather panel, and the income-stratified table shipped with every
+cell empty and required an explicit unlock flag, used once, after the primary
+model had produced its answer.
 
 The reason is simple. If you look at the answer first and pick the method
 afterwards, you will always find something, and no reader can tell the
@@ -129,17 +135,73 @@ Three of those four outcomes are not the exciting one. All four get published.
 
 ---
 
-## Where it stands
+## The answer
 
-The weather panel is complete — all three fields, 12,524,106 county-days each,
-verified as a complete rectangle with no gaps and no missing counties. Storm
-severity is attached to 99.5% of the 263,118 matched events.
+**No detectable difference.** Among counties hit by the same storm, with
+comparable measured severity and comparable utility ownership, the poorest
+quarter of counties did not take measurably longer to get their power back than
+the richest quarter.
 
-**The primary model is running now.** Its result, and the negative control, are
-the only things still missing from this memo. They will be added here with the
-same prominence whichever way they come out.
+The estimate is a 4% difference, which sounds like something until you see the
+range of uncertainty around it — that range comfortably includes "no difference
+at all", so 4% is not distinguishable from zero.
 
----
+**This is a real null, not a shrug.** The distinction matters and the
+pre-registration insists on it. A study that finds nothing because it was too
+small to find anything has learned nothing. This one could have detected a gap
+as small as **2.7%** and did not find one. It looked hard enough.
+
+### It was checked 33 different ways
+
+There is no single right way to decide where one outage ends and the next
+begins, or how close in time a storm has to be to count as the cause. Those are
+judgement calls, and a result that depends on making them a particular way is
+not a result.
+
+So every reasonable combination was tried — 27 ways of defining an outage, 3
+ways of matching storms to it, both readings of the clock. **All 33 were
+computed. None of them produced the finding.** The estimate moved between 0.91
+and 0.98; the threshold for declaring a real effect was 0.90, and nothing
+reached it.
+
+One caveat, stated because it is the kind of thing that gets buried: those 33
+checks had to be run with different statistical software than the headline
+result, because the original software could not compute 23 of them. The
+substitute cannot apply one of the corrections the main analysis uses. Full
+detail is in Amendment 6.
+
+### The pattern inside the nulls
+
+The 33 results are not identical, and they vary in a way that makes sense.
+Restricting the analysis to **large outages only** pushes the estimate to its
+most extreme value, 0.91. Admitting every small outage pushes it to 0.98.
+
+In plain terms: whatever faint income signal exists is **stronger in big
+outages and disappears in small ones**. There is a plausible reason. A blown
+fuse is fixed by whoever is closest. A storm that knocks out forty counties is
+fixed according to a decision about where to send crews first — and a decision
+is where unfairness could live, if it lives anywhere.
+
+That is a hypothesis this data is consistent with. It is not a finding, and it
+is not what was tested.
+
+### The control did not come back clean
+
+The blue-sky outages — the deliberate trap described above — were supposed to
+show no income pattern. They showed a **stronger** one than the storm outages.
+
+That sounds damning and is not. Those figures are raw averages that hold
+nothing else constant. Blue-sky outages are equipment failures on calm days, so
+a gap there cannot be about storm response; it is about poorer counties being
+more rural, with longer power lines and fewer crews nearby — which affects
+every outage they have, in any weather.
+
+So the control did its job precisely: it showed that **the obvious comparison
+anyone would run first produces an income effect that disappears once you
+control for the things that actually differ**. Amendment 5 records this,
+including an admission that the properly-controlled version of that test has
+still not been run, and what its result would have to be to condemn the whole
+design.
 
 ## The limits, stated plainly
 
