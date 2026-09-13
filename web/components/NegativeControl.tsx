@@ -33,11 +33,19 @@ import {
   type Series,
 } from "@/lib/negativeControl";
 
-const INK = "#111418";
-const INK_SOFT = "#52514e";
-const MUTED = "#6f6d68";
-const RULE = "#e4e1db";
-const SURFACE = "#faf9f7";
+import {
+  INK,
+  INK_SOFT,
+  INK_MUTED as MUTED,
+  RULE,
+  RULE_STRONG,
+  PAPER as SURFACE,
+  PAPER_RAISED,
+  PAPER_SUNK,
+  DATA_WASH,
+  HATCH_BG,
+  HATCH_FG,
+} from "@/lib/tokens";
 
 const CHART_W = 720;
 const ROW_H = 34;
@@ -347,7 +355,7 @@ function Tile({
   emphasis?: boolean;
 }) {
   return (
-    <div className="px-4 py-4" style={{ background: emphasis ? "#f3f6fc" : SURFACE }}>
+    <div className="px-4 py-4" style={{ background: emphasis ? DATA_WASH : SURFACE }}>
       <div
         className="text-3xl font-semibold tabular-nums tracking-tight"
         style={{ color: emphasis ? SERIES.storm.color : INK }}
@@ -394,7 +402,7 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
   return (
     <section
       className="rounded-lg border border-dashed p-5"
-      style={{ borderColor: pending ? "#c9c5bc" : RULE, background: pending ? "#fdfdfc" : SURFACE }}
+      style={{ borderColor: pending ? RULE_STRONG : RULE, background: pending ? PAPER_RAISED : SURFACE }}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -409,7 +417,7 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
         {pending && (
           <span
             className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-            style={{ background: "#f0efec", color: MUTED }}
+            style={{ background: PAPER_SUNK, color: MUTED }}
           >
             awaiting M3
           </span>
@@ -468,7 +476,7 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
                           className="inline-block h-3 w-12 rounded"
                           style={{
                             background:
-                              "repeating-linear-gradient(135deg,#eceae5 0 4px,#f7f6f3 4px 8px)",
+                              `repeating-linear-gradient(135deg,${HATCH_FG} 0 4px,${HATCH_BG} 4px 8px)`,
                           }}
                         />
                         <span className="sr-only">

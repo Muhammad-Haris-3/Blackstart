@@ -21,11 +21,13 @@
 
 import { useId, useState, type ReactNode } from "react";
 
-const INK = "#111418";
-const INK_SOFT = "#52514e";
-const MUTED = "#6f6d68";
-const RULE = "#e4e1db";
-const SURFACE = "#faf9f7";
+import {
+  INK,
+  INK_SOFT,
+  INK_MUTED as MUTED,
+  RULE,
+  PAPER as SURFACE,
+} from "@/lib/tokens";
 
 export interface TableCell {
   /** `null` means "no value exists", and renders the pending treatment. */

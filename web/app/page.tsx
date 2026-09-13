@@ -1,3 +1,4 @@
+import { RULE, INK_SOFT, INK_MUTED } from "@/lib/tokens";
 import Link from "next/link";
 import AbsenceMap from "@/components/AbsenceMap";
 import NegativeControl from "@/components/NegativeControl";
@@ -23,18 +24,18 @@ export default function Home() {
 
       <AbsenceMap />
 
-      <hr className="my-16 border-0 border-t" style={{ borderColor: "#e4e1db" }} />
+      <hr className="my-16 border-0 border-t" style={{ borderColor: RULE }} />
 
       <NegativeControl />
 
       <footer
         className="mt-20 border-t pt-6 text-sm"
-        style={{ borderColor: "#e4e1db", color: "#52514e" }}
+        style={{ borderColor: RULE, color: INK_SOFT }}
       >
         <Link href="/methodology" className="font-medium hover:underline">
           Four times the plan was wrong →
         </Link>
-        <p className="mt-1 text-xs" style={{ color: "#6f6d68" }}>
+        <p className="mt-1 text-xs" style={{ color: INK_MUTED }}>
           The four pre-registration amendments: a rule that could not be
           measured, a physics paradox, a bias that evaporated, and an interval
           that was too narrow.

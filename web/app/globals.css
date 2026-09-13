@@ -1,34 +1,176 @@
 @import "tailwindcss";
 
-/*
- * Committed to a light ground rather than following the system theme.
- *
- * The map is a sequential Blues ramp on off-white with an orange hatch for
- * "not resolvable". Those three choices are calibrated against each other on
- * a light background; inverting the page would leave the ramp legible and the
- * hatch shouting, and a data graphic that changes meaning with the OS setting
- * is worse than one that picks a side. So the page picks a side.
- */
+/* ═══════════════════════════════════════════════════════════════════════════
+   BLACKSTART — a study on paper.
+
+   The subject is absence: the counties America's outage record cannot see.
+   A page about what is missing should not decorate itself, so the rule here
+   is narrower than "use restraint":
+
+       THE ONLY COLOUR ON THIS PAGE BELONGS TO THE DATA.
+
+   Blues carry what was measured. A grey hatch carries what could not be
+   resolved. Everything else -- headings, rules, chrome, labels, the figures
+   in every table -- is ink on paper. There is no brand accent, no call-to-
+   action colour, nothing tinted for emphasis. If something on this page is
+   coloured, it is because a number put it there.
+
+   That is also why the page does not follow the system theme. The sequential
+   ramp and the hatch are calibrated against a warm off-white; inverting the
+   ground would leave the ramp legible and the hatch shouting, and a data
+   graphic that changes meaning with an OS setting is worse than one that
+   picks a side. This picks a side.
+
+   Structure: a centred measure, no rail, no cards floating on shadows.
+   Hairline rules do the organising, the way they do in a printed report.
+   Elevation is deliberately absent -- surfaces separate by rule and by a
+   half-step of paper, never by a drop shadow.
+
+   Layout:  centred measure (64rem), generous gutters
+   Colour:  warm paper · graphite ink · hairline rules · data-only colour
+   Motion:  one easing curve, short, used for state and never for arrival
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 :root {
-  --background: #faf9f7;
-  --foreground: #111418;
+  /* ── paper ─────────────────────────────────────────────────────────────
+     Four steps, warm rather than blue-grey, so the Blues ramp reads as the
+     only cool thing on the page. `--paper` is the ground; `--paper-raised`
+     lifts a panel by a half-step without a shadow; `--paper-sunk` is for
+     chips and inset labels; `--card` is the one true white, used where a
+     figure needs maximum contrast beneath it. */
+  --paper:        #faf9f7;
+  --paper-raised: #fdfdfc;
+  --paper-sunk:   #f0efec;
+  --card:         #ffffff;
+
+  /* ── ink ───────────────────────────────────────────────────────────────
+     Three weights. Anything below --ink-muted failed AA on this ground and
+     is not in the ramp: the faintest text here is still readable text. */
+  --ink:       #111418;
+  --ink-soft:  #52514e;
+  --ink-muted: #6f6d68;
+
+  /* ── rules — the organising device ─────────────────────────────────────
+     This page separates things with lines, not with elevation. Three
+     weights: --rule for structure, --rule-strong where a boundary must be
+     felt (map frame, tooltip edge), --rule-faint for the inside of a table
+     where a full rule would stripe the figures. */
+  --rule:        #e4e1db;
+  --rule-strong: #d8d5cf;
+  --rule-faint:  #eeece7;
+
+  /* ── data ──────────────────────────────────────────────────────────────
+     The only colour in the system. The five-step sequential Blues ramp is
+     authored in lib/coverage.ts, because the band breaks and the ramp are
+     one decision and belong together; it is mirrored here for the chrome
+     that has to sit beside it. --data-wash tints the one panel that carries
+     a comparison, and is the palest blue that still reads as deliberate.
+
+     --hatch is NOT a colour in the ramp, and that is the point. The 22
+     counties with no ownership match are drawn as a grey diagonal hatch so
+     they can never be mistaken for a low value. Rendering them as zero would
+     say "no cooperatives here", which is the exact failure this project
+     exists to expose. */
+  --data-1:    #b7d3f6;
+  --data-2:    #86b6ef;
+  --data-3:    #3987e5;
+  --data-4:    #1c5cab;
+  --data-5:    #0d366b;
+  --data-wash: #f3f6fc;
+  --hatch:     #6f6d68;
+  --hatch-bg:  #f7f6f3;
+  --hatch-fg:  #eceae5;
+
+  /* ── type ──────────────────────────────────────────────────────────────
+     One family. Tabular figures everywhere, set globally rather than per
+     component: every number on this page sits in a column that is compared
+     against the number above it, and proportional digits make that column
+     lie by a few pixels. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+
+  /* ── scale ─────────────────────────────────────────────────────────────
+     A 4px base. --measure is the reading column; figures and maps are
+     allowed to exceed it, prose never is. */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --measure: 64rem;
+  --gutter:  1.5rem;
+  --radius:  3px;
+
+  /* ── motion ────────────────────────────────────────────────────────────
+     One curve, one duration, used for hover and selection only. Nothing on
+     this page animates on arrival: a figure that fades in is a figure the
+     reader has to wait for, and there are 3,144 of them on the map. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition: 140ms var(--ease);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+* {
+  box-sizing: border-box;
+}
+
 html {
   color-scheme: light;
+  background: var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  /* See --font-sans above: the columns are the reason. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  text-wrap: pretty;
+}
+
+/* Headings are set tighter than the body and never coloured. Hierarchy comes
+   from size and weight, so that colour stays available to mean "this is data". */
+h1, h2, h3, h4 {
+  line-height: 1.2;
+  letter-spacing: -0.011em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+/* The keyboard path has to be visible on a page whose content is a map of
+   3,144 tab stops. Ink rather than the browser default blue, because blue
+   means "measured value" here. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+/* Honour a reader who has asked for less movement: the transitions here are
+   small enough that removing them costs nothing. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

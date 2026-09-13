@@ -47,10 +47,15 @@ import {
 const WIDTH = 975;
 const HEIGHT = 610;
 
-const SURFACE = "#faf9f7";
-const INK = "#111418";
-const INK_SOFT = "#52514e";
-const HATCH_INK = "#6f6d68";
+import {
+  PAPER as SURFACE,
+  INK,
+  INK_SOFT,
+  HATCH as HATCH_INK,
+  RULE_STRONG,
+  RULE_FAINT,
+  CARD,
+} from "@/lib/tokens";
 
 interface Props {
   topoUrl?: string;
@@ -201,7 +206,7 @@ export default function AbsenceMap({
           role="group"
           aria-label="Choose metric"
           className="flex overflow-hidden rounded-md border text-sm"
-          style={{ borderColor: "#d8d5cf" }}
+          style={{ borderColor: RULE_STRONG }}
         >
           {(Object.keys(METRICS) as Metric[]).map((key) => (
             <button
@@ -213,7 +218,7 @@ export default function AbsenceMap({
               style={
                 metric === key
                   ? { background: INK, color: SURFACE }
-                  : { background: "#ffffff", color: INK_SOFT }
+                  : { background: CARD, color: INK_SOFT }
               }
             >
               {METRICS[key].label}
@@ -267,7 +272,7 @@ export default function AbsenceMap({
                 key={fips}
                 d={d}
                 fill={missing ? "url(#nodata)" : RAMP[bandIndex(value, spec.breaks)]}
-                stroke={missing ? HATCH_INK : "#ffffff"}
+                stroke={missing ? HATCH_INK : CARD}
                 strokeWidth={missing ? 0.5 : 0.18}
                 onMouseEnter={(e) => {
                   if (!county) return;
@@ -438,7 +443,7 @@ function Tooltip({ hover, metric }: { hover: Hover; metric: Metric }) {
   return (
     <div
       className="pointer-events-none absolute z-10 w-56 rounded-md border bg-white/97 px-3 py-2 text-xs shadow-lg"
-      style={{ left: x + 14, top: y + 14, borderColor: "#d8d5cf" }}
+      style={{ left: x + 14, top: y + 14, borderColor: RULE_STRONG }}
       role="tooltip"
     >
       <div className="font-semibold" style={{ color: INK }}>
@@ -484,7 +489,7 @@ function Tooltip({ hover, metric }: { hover: Hover; metric: Metric }) {
       {raw === null && (
         <p
           className="mt-1.5 border-t pt-1.5 text-[11px] leading-snug"
-          style={{ borderColor: "#eeece7", color: HATCH_INK }}
+          style={{ borderColor: RULE_FAINT, color: HATCH_INK }}
         >
           Ownership could not be matched to this county. That is different from
           zero cooperatives.

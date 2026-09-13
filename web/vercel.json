@@ -1,8 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "//": [
+    "framework is null, not \"nextjs\", and that is deliberate.",
+    "next.config.ts sets output: \"export\", so `npm run build` emits a plain",
+    "static site into out/ -- no server, no routes-manifest.json. Vercel's Next",
+    "builder expects that manifest inside outputDirectory and fails the deploy",
+    "with 'The file /vercel/path0/out/routes-manifest.json couldn't be found'.",
+    "Declaring no framework makes Vercel upload out/ as static files, which is",
+    "what this site actually is and why it costs nothing to host."
+  ],
   "buildCommand": "npm run build",
   "outputDirectory": "out",
-  "framework": "nextjs",
+  "framework": null,
   "headers": [
     {
       "source": "/data/(.*)",
