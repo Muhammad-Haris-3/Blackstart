@@ -646,3 +646,64 @@ The estimand, the exclusions, the registered model, the decision thresholds and
 the verdict are untouched. Amendment 6 records a software limitation, the
 substitute used to work around it, and the limits of what that substitute
 licenses. It revises no number.
+
+---
+
+## Amendment 7 — 2026-09-30 — the blue-sky control needs a stratum it does not have
+
+**Written before any model has been fitted to the blue-sky population.** No
+blue-sky hazard ratio, point or interval, existed when this was committed; the
+commit timestamp is the evidence.
+
+Amendment 5 registered the negative control as "the registered stratified Cox —
+same covariates, same stratification, same cluster bootstrap over utilities —
+fitted to the blue-sky population". The stratification cannot be the same. The
+primary stratifies on **storm episode**, and a blue-sky outage is defined by
+having no storm episode. As written, the test has no strata and cannot run.
+
+### The substitute stratum, fixed now
+
+**State × calendar day of the outage peak.** A storm episode is a group of
+counties hit at the same time, in the same region, under the same weather and
+the same regional utility operations. On a calm day the nearest thing is the
+counties of one state on one date: same date, same weather regime, largely the
+same utilities and regulator. It is coarser than an episode and that is
+disclosed rather than argued away.
+
+Alternatives considered and rejected before seeing any result: *utility ×
+month* (strata too long — a month is not an event), *county* (removes the
+income contrast entirely, since income does not vary within a county), *no
+strata* (Amendment 5's own simulation shows that returns a confident, 45%-wrong
+answer).
+
+### Everything else is the registered specification
+
+- Population: eligible events with no storm episode in the registered
+  −6h/+24h window, 2015–2025, Q1 against Q4 on the same national quartiles.
+- Covariates: the registered set. Severity is the same county-relative ERA5
+  gust band on the peak day. `is_convective` and its interaction are zero by
+  definition on calm days and are dropped as constants, not as a choice.
+- Weights: the same trimmed coverage IPW.
+- Power computed on the analytic sample **before** fitting, and recorded.
+- Interval: the same 1,000-resample cluster bootstrap over utilities, same
+  seed, same estimator (`fastcox`). Resamples are drawn in the same order and
+  fitted in parallel; parallelism changes wall-clock time, not any draw.
+- If lifelines cannot fit the point estimate (Amendment 6's tie failure), the
+  point estimate is the median of the bootstrap draws and that is reported.
+
+### A bridge, reported and not decisive
+
+The storm population is refitted with the **same substitute stratum** (state ×
+day) as a point estimate. If the storm estimate moves materially under the
+coarser stratum, the blue-sky comparison is read with that in mind. It decides
+nothing.
+
+### The decision rule is Amendment 5's, unchanged
+
+| Blue-sky bootstrap interval | Reading |
+|---|---|
+| Includes 1.0 | Control passes. The storm null stands on its own terms. |
+| Excludes 1.0, same direction as storm (HR < 1) | **Design failure**, reported with the same prominence as the verdict. |
+| Excludes 1.0, opposite direction | Reported and not explained away. |
+
+Until this runs, the M3 verdict is **provisional**, as Amendment 5 says.
