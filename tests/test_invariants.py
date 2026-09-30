@@ -355,3 +355,24 @@ def test_exported_shares_are_bounded(site_data):
     vals = [v[idx] for v in site_data["counties"].values() if v[idx] is not None]
     assert vals, "no shares exported"
     assert min(vals) >= 0.0 and max(vals) <= 1.0
+
+
+def test_storm_type_does_not_change_between_runs(con, tables):
+    """Amendment 10: mode() broke ties at random, flipping is_convective for
+    up to 1,643 matched events between identical runs."""
+    if "storm_episode_extent" not in tables:
+        pytest.skip("storm join not built")
+    q = "SELECT episode_id, modal_event_type FROM storm_episode_extent ORDER BY 1"
+    first = con.execute(q).fetchall()
+    ties = con.execute(
+        """
+        WITH k AS (SELECT episode_id, event_type, count(*) n FROM storm_events
+                   WHERE episode_id IS NOT NULL
+                     AND begin_utc_std IS NOT NULL AND end_utc_std IS NOT NULL
+                   GROUP BY ALL),
+             top AS (SELECT episode_id, max(n) n FROM k GROUP BY 1)
+        SELECT k.episode_id, min(k.event_type)
+        FROM k JOIN top USING (episode_id, n) GROUP BY 1 ORDER BY 1
+        """
+    ).fetchall()
+    assert first == ties

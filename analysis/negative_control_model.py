@@ -116,7 +116,7 @@ def _one(job: tuple[int, np.ndarray]) -> tuple[int, float | None]:
         return b, None
 
 
-def bootstrap(d: pd.DataFrame, boots: int, workers: int) -> dict:
+def bootstrap(d: pd.DataFrame, boots: int, workers: int, draws_path: Path = DRAWS) -> dict:
     m, _ = analytic_sample(d, weighted=True)
     cols = [c for c in ["is_q1", "sev_ord", "is_convective", "sev_x_convective"] + COVARIATES
             if c in m and m[c].notna().any()]
@@ -128,8 +128,8 @@ def bootstrap(d: pd.DataFrame, boots: int, workers: int) -> dict:
     picks = [rng.choice(utils, size=len(utils), replace=True) for _ in range(boots)]
 
     done: dict[int, float | None] = {}
-    if DRAWS.exists():
-        for line in DRAWS.read_text().splitlines():
+    if draws_path.exists():
+        for line in draws_path.read_text().splitlines():
             r = json.loads(line)
             done[r["b"]] = r["v"]
     todo = [(b, picks[b]) for b in range(boots) if b not in done]
@@ -137,7 +137,7 @@ def bootstrap(d: pd.DataFrame, boots: int, workers: int) -> dict:
 
     started = time.time()
     with ProcessPoolExecutor(workers, initializer=_init, initargs=(by_util, cols)) as ex, \
-            DRAWS.open("a") as f:
+            draws_path.open("a") as f:
         for i, (b, v) in enumerate(ex.map(_one, todo, chunksize=1), 1):
             done[b] = v
             f.write(json.dumps({"b": b, "v": v}) + "\n")

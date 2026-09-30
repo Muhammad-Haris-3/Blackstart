@@ -137,14 +137,25 @@ def attach(
     """
     con.register("sev", sev)
     q = f"""
-    WITH ep_class AS (
-        SELECT episode_id,
-               mode(event_type) AS modal_event_type,
-               max(CASE WHEN magnitude_type IN ('MG','MS') THEN magnitude END)
-                   AS measured_magnitude_kt
-        FROM storm_events
-        WHERE episode_id IS NOT NULL
-        GROUP BY episode_id
+    WITH typ AS (
+        SELECT episode_id, event_type, count(*) AS k
+        FROM storm_events WHERE episode_id IS NOT NULL
+        GROUP BY ALL
+    ),
+    ep_class AS (
+        -- Most frequent type, ties broken alphabetically (Amendment 10).
+        SELECT t.episode_id,
+               first(t.event_type ORDER BY t.k DESC, t.event_type) AS modal_event_type,
+               any_value(g.measured_magnitude_kt) AS measured_magnitude_kt
+        FROM typ t
+        JOIN (
+            SELECT episode_id,
+                   max(CASE WHEN magnitude_type IN ('MG','MS') THEN magnitude END)
+                       AS measured_magnitude_kt
+            FROM storm_events WHERE episode_id IS NOT NULL
+            GROUP BY episode_id
+        ) g USING (episode_id)
+        GROUP BY t.episode_id
     )
     SELECT
         m.*,

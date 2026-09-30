@@ -61,6 +61,18 @@ def build_episodes(con: duckdb.DuckDBPyConnection) -> None:
     con.execute(
         """
         CREATE TABLE storm_episode_extent AS
+        WITH ev AS (
+            SELECT * FROM storm_events
+            WHERE episode_id IS NOT NULL
+              AND begin_utc_std IS NOT NULL AND end_utc_std IS NOT NULL
+        ),
+        -- Most frequent type, ties broken alphabetically (Amendment 10).
+        -- mode() picked either tied type, differently between runs.
+        modal AS (
+            SELECT episode_id, first(event_type ORDER BY k DESC, event_type) AS modal_event_type
+            FROM (SELECT episode_id, event_type, count(*) AS k FROM ev GROUP BY ALL)
+            GROUP BY episode_id
+        )
         SELECT
             episode_id,
             min(begin_utc_std) AS begin_std,
@@ -68,11 +80,9 @@ def build_episodes(con: duckdb.DuckDBPyConnection) -> None:
             min(begin_utc_dst) AS begin_dst,
             max(end_utc_dst)   AS end_dst,
             count(*)           AS n_events,
-            any_value(state)   AS any_state,
-            mode(event_type)   AS modal_event_type
-        FROM storm_events
-        WHERE episode_id IS NOT NULL
-          AND begin_utc_std IS NOT NULL AND end_utc_std IS NOT NULL
+            min(state)         AS any_state,
+            any_value(m.modal_event_type) AS modal_event_type
+        FROM ev JOIN modal m USING (episode_id)
         GROUP BY episode_id
         """
     )

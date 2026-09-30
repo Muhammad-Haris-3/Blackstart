@@ -257,6 +257,20 @@ def run_variant(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame) -> d
     """Rebuild one variant end to end and fit the primary model to it."""
     t0 = time.time()
     label, before, after = v["window"]
+    frame, audit, sample, sample_audit = variant_sample(con, v, sev)
+    n_events = int(sample["event_observed"].sum())
+
+    # Row selection is the registered one -- analytic_sample(weighted=True)
+    # keeps exactly the rows the registered model would use. Only the weighting
+    # inside the likelihood is dropped, because PHReg cannot take case weights.
+    fit = FIT(sample)
+    converged = bool(fit.get("fitted"))
+    return _row(v, audit, sample_audit, fit, converged, n_events, t0)
+
+
+def variant_sample(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame):
+    """The variant's assembled frame and its registered analytic sample."""
+    label, before, after = v["window"]
 
     # Segmentation only needs rebuilding when it differs from the registered
     # one; the join family can read the tables that are already on disk.
@@ -283,14 +297,11 @@ def run_variant(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame) -> d
     # Power on the analytic sample, before the fit, exactly as the primary does:
     # computing it on the assembled frame overstates it by more than double.
     sample, sample_audit = run_model.analytic_sample(frame, weighted=True)
-    n_events = int(sample["event_observed"].sum())
+    return frame, audit, sample, sample_audit
 
-    # Row selection is the registered one -- analytic_sample(weighted=True)
-    # keeps exactly the rows the registered model would use. Only the weighting
-    # inside the likelihood is dropped, because PHReg cannot take case weights.
-    fit = FIT(sample)
-    converged = bool(fit.get("fitted"))
 
+def _row(v, audit, sample_audit, fit, converged, n_events, t0) -> dict:
+    label, before, after = v["window"]
     return {
         "family": v["family"],
         "key": v["key"],

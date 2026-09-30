@@ -803,3 +803,37 @@ interval.
 
 So the clause is decided by the validated point estimates and, where needed,
 the registered bootstrap. The unvalidated interval plays no part.
+
+---
+
+## Amendment 10 — 2026-10-01 — a storm's type was chosen at random on ties
+
+**Written after the weighted robustness table and before anything is refitted.**
+
+Amendment 8's table flagged one variant, `join/tight_3_12__dst`, at HR 0.8973.
+Rebuilt from scratch — alone, and again in the table's own order — the same
+variant, same 40,156 rows, returns **0.9647** with the score at 1e-11. The
+0.8973 does not reproduce.
+
+The cause: a storm episode's type is its most frequent NOAA event type, taken
+with `mode()`. When two types tie, DuckDB picks either, differently between
+runs. Three identical queries disagreed on 20–46 of 118,189 episodes. Of 6,037
+tied episodes, 1,294 tie across classes (convective against synoptic), which
+flips `is_convective` and `sev_x_convective` for **up to 1,643 of 263,118
+matched events** from one run to the next. This was in the pipeline from M2
+onward, including the registered M3 fit.
+
+### What changes
+
+- **Ties are broken deterministically: most frequent, then alphabetical.**
+  Both places that take the mode (`storm_join.py`, `attach_severity.py`).
+  Alphabetical is chosen because it carries no information about the outcome.
+- `matched_with_severity` is rebuilt, and the **registered primary point
+  estimate is refitted** on it. If it moves from 0.96 at two decimals, that is
+  reported and the registered bootstrap is rerun; if not, the registered
+  interval stands and the refit is recorded beside it.
+- The weighted robustness table (Amendment 8) is **rerun in full** under the
+  fix, with the score at the returned coefficients recorded for every row, so a
+  stalled fit cannot pass as a result. The 0.8973 row is superseded, not
+  deleted: the old file is kept.
+- Amendment 8's reading is then applied, unchanged, to the new table.
