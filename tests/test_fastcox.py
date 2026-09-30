@@ -142,3 +142,38 @@ def test_returns_nan_rather_than_garbage_when_unfittable():
     s = np.zeros(10, dtype=int)
     beta = stratified_cox(X, t, e, s)
     assert np.all(np.isnan(beta))
+
+
+def _weighted_lifelines(X, t, e, s, w, c):
+    import pandas as pd
+    from lifelines import CoxPHFitter
+
+    df = pd.DataFrame({"x0": X[:, 0], "x1": X[:, 1], "T": t, "E": e,
+                       "strat": s, "w": w, "c": c})
+    cph = CoxPHFitter().fit(df, "T", "E", strata=["strat"], weights_col="w",
+                            cluster_col="c", robust=True)
+    return cph.params_.to_numpy(), cph.standard_errors_.to_numpy()
+
+
+def test_weighted_point_matches_lifelines_on_ties():
+    """Amendment 8: case weights, on the tied grid the real outcome has."""
+    X, t, e, s = _panel(seed=3, n=600)
+    rng = np.random.default_rng(3)
+    w, c = rng.uniform(0.5, 2.0, len(t)), rng.integers(0, 30, len(t))
+    ref, _ = _weighted_lifelines(X, t, e, s, w, c)
+    assert np.allclose(stratified_cox(X, t, e, s, weights=w), ref, atol=1e-5)
+
+
+def test_sandwich_matches_lifelines_without_ties():
+    """Amendment 9: identical without ties. With ties the residual conventions
+    differ (Efron here, not in lifelines), so the sandwich is not used there."""
+    from fastcox import robust_covariance
+
+    X, t, e, s = _panel(seed=4, n=600, tie_grid=1e-9)
+    rng = np.random.default_rng(4)
+    t = t + rng.uniform(0, 1e-3, len(t))
+    w, c = rng.uniform(0.5, 2.0, len(t)), rng.integers(0, 30, len(t))
+    ref_b, ref_se = _weighted_lifelines(X, t, e, s, w, c)
+    b = stratified_cox(X, t, e, s, weights=w)
+    se = np.sqrt(np.diag(robust_covariance(X, t, e, s, b, c, weights=w)))
+    assert np.allclose(se, ref_se, rtol=1e-4)

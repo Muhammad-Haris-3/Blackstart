@@ -216,6 +216,43 @@ def fit_phreg(m: pd.DataFrame) -> dict:
     }
 
 
+def fit_weighted(m: pd.DataFrame) -> dict:
+    """The registered specification, point estimate only (Amendments 8, 9).
+
+    IPW-weighted stratified Efron Cox via fastcox, which reproduces the
+    registered lifelines fit to four decimals on the primary sample and fits
+    the tie structure lifelines cannot. No interval: fastcox's sandwich failed
+    Amendment 8's gate (Amendment 9), and any variant whose point estimate
+    could meet the positive rule is decided by its own bootstrap instead.
+    """
+    from fastcox import stratified_cox
+
+    if m.empty or m["episode_id"].nunique() < 2 or len(m) < 100:
+        return {"fitted": False, "reason": "no strata retain exposure variation"}
+    cols = [c for c in m.columns if c not in NON_COVARIATES]
+    beta = stratified_cox(
+        m[cols].to_numpy(float), m["restore_h"].to_numpy(float),
+        m["event_observed"].to_numpy(np.int64), m["episode_id"].to_numpy(),
+        weights=m["ipw_trimmed"].to_numpy(float),
+    )
+    i = cols.index("is_q1")
+    if not np.isfinite(beta[i]):
+        return {"fitted": False, "reason": "did not converge"}
+    return {
+        "fitted": True,
+        "estimator": "fastcox stratified Efron Cox, IPW-weighted (registered spec)",
+        "interval": "none -- see Amendment 9",
+        "n": int(len(m)),
+        "events": int(m["event_observed"].sum()),
+        "episodes": int(m["episode_id"].nunique()),
+        "hazard_ratio": round(float(np.exp(beta[i])), 4),
+        "terms": {c: round(float(np.exp(b)), 4) for c, b in zip(cols, beta)},
+    }
+
+
+FIT = fit_phreg
+
+
 def run_variant(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame) -> dict:
     """Rebuild one variant end to end and fit the primary model to it."""
     t0 = time.time()
@@ -251,7 +288,7 @@ def run_variant(con: duckdb.DuckDBPyConnection, v: dict, sev: pd.DataFrame) -> d
     # Row selection is the registered one -- analytic_sample(weighted=True)
     # keeps exactly the rows the registered model would use. Only the weighting
     # inside the likelihood is dropped, because PHReg cannot take case weights.
-    fit = fit_phreg(sample)
+    fit = FIT(sample)
     converged = bool(fit.get("fitted"))
 
     return {
@@ -392,6 +429,30 @@ def summarise(rows: list[dict]) -> dict:
     }
 
 
+def weighted_summary(s: dict, rows: list[dict]) -> dict:
+    """Amendment 8's reading, applied mechanically to the point estimates."""
+    hrs = [r["hazard_ratio"] for r in rows if r.get("fitted") and r.get("hazard_ratio")]
+    s["needs_bootstrap"] = sorted(
+        r["family"] + "/" + r["key"] for r in rows
+        if r.get("fitted") and r.get("hazard_ratio") and r["hazard_ratio"] <= 0.90
+    )
+    s["sign_flips"] = bool(hrs) and min(hrs) < 1.0 < max(hrs)
+    s["clause_satisfied_in_letter"] = (
+        s["variants_fitted"] == s["variants_run"]
+        and not s["needs_bootstrap"] and not s["sign_flips"]
+    )
+    s["estimator"] = "fastcox stratified Efron Cox, IPW-weighted (registered spec)"
+    s["interval_basis"] = "none -- Amendment 9"
+    s["limitation"] = (
+        "Point estimates under the registered weighted specification. No "
+        "interval is reported (Amendment 9). A variant can only meet the "
+        "positive rule if its HR is <= 0.90; any such variant is listed in "
+        "needs_bootstrap and is decided by its own 1,000-resample cluster "
+        "bootstrap, not by this table."
+    )
+    return s
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["segmentation", "join"],
@@ -400,7 +461,14 @@ def main() -> int:
                     help="print the variants that would run and stop")
     ap.add_argument("--fresh", action="store_true",
                     help="ignore existing results and re-run everything")
+    ap.add_argument("--weighted", action="store_true",
+                    help="Amendment 8: the registered weighted spec, to its own file")
     args = ap.parse_args()
+
+    global OUT, FIT
+    if args.weighted:
+        OUT = OUT.with_name("robustness_weighted_results.json")
+        FIT = fit_weighted
 
     todo = variants(args.only)
     if args.list:
@@ -475,7 +543,8 @@ def main() -> int:
             OUT.write_text(json.dumps(
                 {"run_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                  "minutes": round((time.time() - started) / 60, 1),
-                 "summary": summarise(carried + rows),
+                 "summary": ((lambda x: weighted_summary(x, carried + rows)) if args.weighted else (lambda x: x))(
+                     summarise(carried + rows)),
                  "variants": carried + rows},
                 indent=2, default=str) + "\n")
     finally:
@@ -483,6 +552,8 @@ def main() -> int:
         con.close()
 
     s = summarise(carried + rows)
+    if args.weighted:
+        s = weighted_summary(s, carried + rows)
     print("\n" + json.dumps(s, indent=2))
     print(f"\nresults -> {OUT.relative_to(ROOT)}")
     return 0
