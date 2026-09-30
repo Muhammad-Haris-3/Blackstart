@@ -837,3 +837,46 @@ onward, including the registered M3 fit.
   stalled fit cannot pass as a result. The 0.8973 row is superseded, not
   deleted: the old file is kept.
 - Amendment 8's reading is then applied, unchanged, to the new table.
+
+---
+
+## Amendment 11 — 2026-10-01 — a covariate the strata absorb, and the real cause of the 0.8973
+
+**Written after the rerun under Amendment 10 and before the fix is applied.**
+
+The rerun left four of 33 variants unconverged, two of which had converged
+before. Tracing Newton on one of them: the log-likelihood converges in six
+steps, and the Hessian's largest eigenvalue is ~1e-13 — **one direction is
+exactly flat**. On the registered primary sample:
+
+| Covariate | Strata in which it varies |
+|---|---:|
+| `is_convective` | **0 of 4,232** |
+| every other covariate | 1,624 to 4,232 |
+
+A storm's class is a property of the storm, so it is constant within every
+stratum and the stratification absorbs it entirely. Its coefficient is not
+identified. The income coefficient is unaffected in exact arithmetic, but
+Newton on a singular Hessian can step far along the flat direction, where the
+linear predictor clips and the fit stalls somewhere wrong.
+
+**This, not the tie-break, is the most likely cause of the 0.8973 row.** The
+Amendment 10 tie-break was a real defect and stays fixed, but it moves 0.6% of
+rows; a stalled fit explains a 0.06 shift and the non-reproduction. Amendment
+10's attribution is withdrawn here rather than edited there.
+
+It is also the likely cause of Amendment 6's finding that lifelines "cannot fit
+23 of 33": the collinearity message it gave, judged wrong there because the
+design matrix is full rank, was right about the thing that matters — the design
+is rank-deficient **within strata**, which is where a stratified Cox lives.
+
+### What changes
+
+- `fastcox` drops any column with no within-stratum variation before fitting
+  and reports its coefficient as 0 (absorbed into the baseline). This changes
+  no identified quantity; it removes a direction the likelihood cannot see.
+- Registered primary refitted as a check: its HR must stay 0.9600.
+- The four unconverged variants are refitted; the 29 converged rows stand,
+  since their score was already ~0 and the income coefficient does not depend
+  on the flat direction.
+- `sev_x_convective` varies within strata (1,624 of 4,232) and stays.
