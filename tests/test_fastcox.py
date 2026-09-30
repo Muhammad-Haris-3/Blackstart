@@ -177,3 +177,14 @@ def test_sandwich_matches_lifelines_without_ties():
     b = stratified_cox(X, t, e, s, weights=w)
     se = np.sqrt(np.diag(robust_covariance(X, t, e, s, b, c, weights=w)))
     assert np.allclose(se, ref_se, rtol=1e-4)
+
+
+def test_a_column_the_strata_absorb_is_dropped_not_chased():
+    """Amendment 11: a covariate constant within every stratum is not
+    identified. The income coefficient must not depend on it being there."""
+    X, t, e, s = _panel(seed=5, n=600)
+    absorbed = (np.asarray(s) % 2).astype(float)  # constant within each stratum
+    with_it = stratified_cox(np.column_stack([X, absorbed]), t, e, s)
+    without = stratified_cox(X, t, e, s)
+    assert with_it[2] == 0.0
+    assert np.allclose(with_it[:2], without, atol=1e-8)

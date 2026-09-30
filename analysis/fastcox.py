@@ -149,6 +149,15 @@ def stratified_cox(
     if not blocks:
         return np.full(p, np.nan)
 
+    # A column constant within every stratum is absorbed by the strata: its
+    # coefficient is not identified and the Hessian is singular along it, which
+    # lets Newton wander and stall (Amendment 11). Fit without it and report 0.
+    keep = np.flatnonzero([any(np.ptp(Xs[:, k]) > 0 for Xs, *_ in blocks) for k in range(p)])
+    if len(keep) < p:
+        full = np.zeros(p)
+        full[keep] = stratified_cox(X[:, keep], time, event, strata, max_iter, tol, weights)
+        return full
+
     beta = np.zeros(p)
 
     def objective(b: np.ndarray):
