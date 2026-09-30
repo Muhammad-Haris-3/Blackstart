@@ -1,0 +1,105 @@
+{
+  "run_at": "2026-09-30T01:04:49Z",
+  "amendment": 7,
+  "stratum": "state x calendar day of peak",
+  "assembly": {
+    "source_rows": 978008,
+    "q1_vs_q4_rows": 535048,
+    "with_severity": 532049,
+    "with_ipw": 504409,
+    "with_utility": 504409,
+    "median_primary_utility_share": 0.929,
+    "episodes": 125988,
+    "counties": 1522
+  },
+  "power": {
+    "events_in_analytic_sample": 276526,
+    "exposed_share": 0.6135,
+    "power_for_hr_0.90": 1.0,
+    "minimum_detectable_hr_at_80pct": 0.9891,
+    "computed_before_fitting": true,
+    "sample": {
+      "rows_before": 501413,
+      "rows_after": 277169,
+      "rows_dropped_no_exposure_variation": 224244,
+      "episodes_before": 120295,
+      "episodes_after": 37493,
+      "pct_rows_retained": 55.28
+    }
+  },
+  "blue_sky_point": {
+    "fitted": true,
+    "n": 277169,
+    "events": 276526,
+    "episodes": 37493,
+    "sample": {
+      "rows_before": 501413,
+      "rows_after": 277169,
+      "rows_dropped_no_exposure_variation": 224244,
+      "episodes_before": 120295,
+      "episodes_after": 37493,
+      "pct_rows_retained": 55.28
+    },
+    "weighted": true,
+    "hazard_ratio": 0.9469,
+    "ci_low": 0.9021,
+    "ci_high": 0.994,
+    "p_value": 0.027548342230906436,
+    "log_likelihood": -376630.3891070948,
+    "concordance": 0.5683,
+    "terms": {
+      "is_q1": 0.9469,
+      "sev_ord": 0.9652,
+      "log_pop": 1.4384,
+      "rucc": 1.0056,
+      "noniou_share_of_utilities": 1.1974,
+      "peak_frac_customers": 0.9937
+    },
+    "estimator": "lifelines stratified Cox, IPW, cluster-robust"
+  },
+  "bridge_storm_state_day": {
+    "fitted": true,
+    "n": 62834,
+    "events": 62696,
+    "episodes": 8031,
+    "sample": {
+      "rows_before": 136240,
+      "rows_after": 62834,
+      "rows_dropped_no_exposure_variation": 73406,
+      "episodes_before": 39928,
+      "episodes_after": 8031,
+      "pct_rows_retained": 46.12
+    },
+    "weighted": true,
+    "hazard_ratio": 0.8942,
+    "ci_low": 0.8519,
+    "ci_high": 0.9385,
+    "p_value": 5.902788308847175e-06,
+    "log_likelihood": -91845.09208190016,
+    "concordance": 0.6457,
+    "terms": {
+      "is_q1": 0.8942,
+      "sev_ord": 0.9268,
+      "is_convective": 0.6975,
+      "sev_x_convective": 1.0496,
+      "log_pop": 1.113,
+      "rucc": 1.0096,
+      "noniou_share_of_utilities": 1.2163,
+      "peak_frac_customers": 0.2302
+    },
+    "estimator": "lifelines stratified Cox, IPW, cluster-robust"
+  },
+  "bootstrap_interval": {
+    "ok": true,
+    "method": "cluster bootstrap over utilities (Amendments 4, 7)",
+    "boots_requested": 1000,
+    "boots_used": 1000,
+    "failures": 0,
+    "utilities_resampled": 175,
+    "ci_low": 0.8984,
+    "ci_high": 1.0113,
+    "median_hr": 0.9609
+  },
+  "reading": "PASS: interval includes 1.0; the storm null stands",
+  "seconds": 56590.0
+}
