@@ -4,12 +4,12 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Methodology",
   description:
-    "Six amendments to a pre-registered study: a rule that could not be " +
+    "Seven amendments to a pre-registered study: a rule that could not be " +
     "measured, a physics paradox that inverted its own hypothesis, a bias " +
     "that evaporated under more replications, a confidence interval that was " +
     "quietly too narrow, a negative control that found confounding instead of " +
-    "falsification, and statistical software that could not fit two thirds of " +
-    "the robustness checks.",
+    "falsification, statistical software that could not fit two thirds of " +
+    "the robustness checks, and a control that needed a stratum it did not have.",
 };
 
 import { INK, INK_SOFT, INK_MUTED as MUTED, RULE } from "@/lib/tokens";
@@ -35,7 +35,7 @@ export default function Methodology() {
         className="mt-6 text-4xl font-bold tracking-tight"
         style={{ color: INK }}
       >
-        Six times the plan was wrong
+        Seven times the plan was wrong
       </h1>
 
       <p className="mt-4 text-lg leading-relaxed" style={{ color: INK_SOFT }}>
@@ -46,11 +46,11 @@ export default function Methodology() {
       </p>
 
       <p className="mt-4 leading-relaxed" style={{ color: INK_SOFT }}>
-        Six amendments follow. Each was forced by something that turned out not
+        Seven amendments follow. Each was forced by something that turned out not
         to hold, and each is recorded with the reason rather than quietly
         reinterpreted. One is an amendment that was pre-authorised and then{" "}
-        <strong>not made</strong>, because the evidence for it dissolved. The
-        last two were written <em>after</em> the results existed, which is the
+        <strong>not made</strong>, because the evidence for it dissolved. Three
+        were written <em>after</em> the results existed, which is the
         dangerous kind — so each argues its own case rather than asserting it.
       </p>
 
@@ -330,6 +330,38 @@ export default function Methodology() {
         </Aside>
       </Amendment>
 
+      <Amendment
+        n={7}
+        title="A control that needed a stratum it did not have"
+        stakes="Whether the storm null survives its own falsification test"
+      >
+        <p>
+          Amendment 5 specified the control as the primary model fitted to
+          blue-sky outages, with the same stratification. It cannot be the
+          same: the primary compares counties <em>within a storm</em>, and a
+          blue-sky outage is defined by having no storm. So before any blue-sky
+          model was fitted, the substitute was fixed and committed:{" "}
+          <strong>state × calendar day</strong> — the counties of one state on
+          one date.
+        </p>
+        <p>
+          Fitted to <strong>277,169</strong> calm-day outages with the registered
+          1,000-resample cluster bootstrap, the control returns a hazard ratio of{" "}
+          <strong>0.95</strong> with an interval of{" "}
+          <strong>[0.898, 1.011]</strong>. The interval includes 1.0, so under
+          the rule fixed in advance <strong>the control passes</strong>, and the
+          storm null stands.
+        </p>
+        <Aside label="Why this pass is narrow, and said so">
+          The upper end clears 1.0 by about one percent. And the substitute
+          stratum is coarser than a storm: refitting the storm outages on it
+          moves their estimate from 0.96 to 0.89. A coarser comparison lets
+          more of the difference between places leak in, so this is a weaker
+          test than a storm-level one would be. It passed; it did not pass by
+          much.
+        </Aside>
+      </Amendment>
+
       <section className="mt-16 rounded-lg border border-dashed p-6" style={{ borderColor: RULE }}>
         <h2 className="text-lg font-semibold" style={{ color: INK }}>
           What the blinding protected, and what it produced
@@ -355,16 +387,17 @@ export default function Methodology() {
           The finding applies to <strong>investor-owned utilities during
           geographically widespread storms</strong> — the counties this archive
           can see, and the storms that produce a within-episode contrast. That
-          restriction belongs in the headline, not the appendix. Two conditions
-          remain open and are recorded as open: the adjusted negative control of
-          Amendment 5, and the robustness clause of Amendment 6, which needs an
-          implementation carrying both case weights and this tie structure.
+          restriction belongs in the headline, not the appendix. The adjusted
+          negative control of Amendment 5 has now run and passed, narrowly
+          (Amendment 7). One condition remains open and is recorded as open: the
+          robustness clause of Amendment 6, which needs an implementation
+          carrying both case weights and this tie structure.
         </p>
       </section>
 
       <p className="mt-10 text-xs" style={{ color: MUTED }}>
         Every figure on this page regenerates from the scripts in the repository.
-        The full pre-registration, with all six amendments in their original
+        The full pre-registration, with all seven amendments in their original
         wording, is committed in{" "}
         <code style={{ color: INK_SOFT }}>PREREGISTRATION.md</code>.
       </p>

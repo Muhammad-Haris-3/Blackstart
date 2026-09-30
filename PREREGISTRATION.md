@@ -707,3 +707,20 @@ nothing.
 | Excludes 1.0, opposite direction | Reported and not explained away. |
 
 Until this runs, the M3 verdict is **provisional**, as Amendment 5 says.
+
+### Result — 2026-09-30, appended after the run
+
+Recorded here so the amendment and its outcome sit together; nothing above
+was edited.
+
+| | |
+|---|---|
+| Analytic sample | 277,169 calm-day outages, 37,493 state-days, power 1.00 for HR 0.90 |
+| Point estimate (lifelines, IPW, cluster-robust) | HR 0.9469 |
+| **Bootstrap interval, 1,000 resamples, 0 failures** | **[0.8984, 1.0113]** |
+| Bridge: storm population on state × day | HR 0.8942 (not decisive) |
+
+**Reading, per the rule above: the interval includes 1.0. The control passes
+and the storm NULL stands.** The margin is about one percent, and the bridge
+shows the substitute stratum is looser than a storm episode, so the pass is
+reported as narrow. `analysis/negative_control_model_results.json`.

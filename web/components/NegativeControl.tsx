@@ -534,7 +534,14 @@ function PendingPanel({ data }: { data: NegativeControlPayload }) {
           <span className="tabular-nums" style={{ color: INK_SOFT }}>
             [0.88, 1.04]
           </span>
-          : no detectable difference.
+          : no detectable difference. Fitted the same way to the blue-sky
+          outages (Amendment 7), the control returns{" "}
+          <span className="tabular-nums" style={{ color: INK_SOFT }}>0.95</span>{" "}
+          with an interval of{" "}
+          <span className="tabular-nums" style={{ color: INK_SOFT }}>
+            [0.898, 1.011]
+          </span>
+          : it includes no difference, so the control passes — narrowly.
         </p>
       )}
     </section>

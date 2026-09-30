@@ -16,13 +16,15 @@ answered at all.
 > |---|---|
 > | **M0** — is the silence in the archive ignorable? | **complete**, gate passed |
 > | **M1** — construct outage events from a counter | **complete**, 1,241,126 eligible events |
-> | **M2** — join outages to the storms that caused them | **join complete**, severity fetching |
-> | **M3** — fit the model | **not started, and deliberately blind** |
+> | **M2** — join outages to the storms that caused them | **complete**, severity panel complete |
+> | **M3** — fit the model | **complete — NULL** |
+> | Negative control (Amendments 5, 7) | **passed, narrowly** |
 >
-> **No restoration time has been regressed on income. No county has been
-> described as under-served.** That sentence stays true until the conditions in
-> [`PREREGISTRATION.md`](PREREGISTRATION.md) are all met — see
-> [what has deliberately not been done](#what-has-deliberately-not-been-done).
+> **After the same storm, the poorest counties are not restored measurably
+> slower than the richest.** Hazard ratio 0.96, bootstrap interval
+> [0.88, 1.04], able to detect a gap as small as 2.7%. The calm-day control
+> returns 0.95 [0.898, 1.011] — it includes no difference, so it passes, by
+> about one percent. Full account in [`DECISION_MEMO.md`](DECISION_MEMO.md).
 
 ---
 
@@ -128,7 +130,7 @@ storms carries the estimate.
 
 ---
 
-## The four amendments
+## The seven amendments
 
 Each was made because something turned out to be wrong. Full text in
 [`PREREGISTRATION.md`](PREREGISTRATION.md).
@@ -139,6 +141,9 @@ Each was made because something turned out to be wrong. Full text in
 | **2** | The outcome **floors at the grid resolution**: 8.16% of events restore within one 15-minute tick, so they enter the model interval-censored rather than as zeros. |
 | **3** | **ERA5 detects storms but cannot rank them.** Against measured gusts r = −0.054, and the relationship inverts at the top end — but it separates storm days from calm ones at AUC 0.949 in January against 0.686 in June. Severity became an ordinal county-relative percentile interacted with storm class. |
 | **4** | A 3% bias at 40 replications **evaporated at 200** (−1.00%, 1.42 SE) so the pre-authorised amendment was **not** made — but the intervals under-covered at 91.5%, so the interval now comes from a cluster bootstrap over utilities, gated at ≥94% coverage. |
+| **5** | The raw calm-day control showed a **steeper** income gradient than storms (1.67× vs 1.20×). Those are unadjusted medians and falsify nothing; the real test is the primary model fitted to calm days, specified with its decision rule in advance. |
+| **6** | lifelines **could not fit 23 of 33** robustness variants (ties, not collinearity). statsmodels fits all 33: HR 0.913–0.980, none reaching 0.90. Satisfied in substance, not in letter — left open. |
+| **7** | Calm days have no storm to stratify on, so the control uses **state × day**, fixed before fitting. Result: HR 0.95, bootstrap [0.898, 1.011] — **passes**. The coarser stratum moves the storm estimate to 0.89, so it is a weaker test than a storm-level one. |
 
 ---
 
@@ -171,19 +176,17 @@ error of any estimator.** The wrong model is the confident one.
 This is the part of the project that matters most, and it is a list of things
 that are *absent on purpose*.
 
-**No restoration time has been regressed on income.** M3 has not run. The
-estimators have only ever seen synthetic data with a planted effect.
+**Nothing was compared against income until the method was fixed.** The
+estimators first saw only synthetic data with a planted effect; the model then
+refused to run on an incomplete weather panel.
 
-**The negative control is not computed.** `analysis/export_negative_control.py`
-ships the blue-sky versus storm comparison with every income-stratified cell
-`null` and flagged `pending_m3`. It is an income-against-duration association,
-and computing it before the primary model exists would mean knowing part of the
-answer while deciding how to present the rest. A `--unlock` flag exists so that
-step is one deliberate command rather than an accident, and the output records
-that it was used.
+**The income-stratified control stayed locked until after M3.**
+`analysis/export_negative_control.py` shipped every income cell `null` behind an
+`--unlock` flag, used once, after the primary model had its answer.
 
-**The site says so too.** The methodology page and the blue-sky panel both
-render the empty cells rather than hiding them.
+**One condition is still open:** Amendment 6's robustness clause needs a Cox
+implementation that takes case weights and fits this tie structure. It is
+recorded as open, not marked done.
 
 **Power is computed before fitting, not after**, so a null cannot afterwards be
 relabelled an underpowered shrug or the reverse.
@@ -224,6 +227,8 @@ python analysis/eligibility.py               # M1: apply the registered exclusio
 python analysis/storm_join.py                # M2: match events to storm episodes
 python analysis/attach_severity.py           # M2: severity, per Amendment 3
 python analysis/run_model.py                 # M3 -- refuses to run on partial severity
+python analysis/robustness.py                # Amendment 6: 33 variants
+python analysis/negative_control_model.py    # Amendment 7: the calm-day control
 ```
 
 Every figure regenerates from these commands. `ingest/*_audit.json` and

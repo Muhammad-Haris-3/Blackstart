@@ -38,14 +38,15 @@ export default function Home() {
 
       <footer className="site-footer">
         <div style={{ maxWidth: "var(--measure)", margin: "0 auto" }}>
-          <Link href="/methodology">Four times the plan was wrong &rarr;</Link>
+          <Link href="/methodology">Seven times the plan was wrong &rarr;</Link>
           <p
             className="mt-2 text-xs"
             style={{ color: "var(--ink-muted)", maxWidth: "42rem" }}
           >
-            The four pre-registration amendments: a rule that could not be
-            measured, a physics paradox, a bias that evaporated, and an interval
-            that was too narrow.
+            The seven pre-registration amendments: a rule that could not be
+            measured, a physics paradox, a bias that evaporated, an interval
+            that was too narrow, a control that found confounding, software that
+            could not fit, and a control that needed a new stratum.
           </p>
         </div>
       </footer>

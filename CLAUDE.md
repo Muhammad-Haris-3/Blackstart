@@ -9,26 +9,29 @@ learned the hard way and would otherwise be re-derived or re-broken.
 whether restoration takes longer, after the same storm, in poorer counties — and
 first establishes whether the data can honestly answer that.
 
-**Status:** M0 complete, M1 complete, M2 join complete with severity fetching,
-**M3 not started and deliberately blind.**
+**Status:** M0–M3 complete. **Verdict: NULL** (HR 0.96, bootstrap [0.88, 1.04]).
+Negative control (Amendments 5, 7) **passed narrowly**: HR 0.95, [0.898, 1.011].
+Open: Amendment 6's robustness clause (needs weights + tie handling).
 
 ---
 
 ## The blinding protocol — read before touching analysis/
 
-**No restoration time has been regressed on income, and that must stay true
-until the pre-registration's conditions are met.**
+**The primary model and the negative control have both run.** Any new
+analysis still goes in as a numbered amendment written *before* it is fitted.
 
 - `analysis/run_model.py` refuses to run on an incomplete severity panel unless
   `--allow-partial-severity` is passed. Do not pass it casually.
-- `analysis/export_negative_control.py` ships income-stratified cells as `null`.
-  Computing them requires `--unlock`, which exists so the step is deliberate.
-  **Do not unlock before the primary model runs.**
+- `analysis/export_negative_control.py` ships income-stratified cells as `null`
+  unless `--unlock` is passed (used once, after M3).
+- `analysis/negative_control_model.py` checkpoints its bootstrap to
+  `negative_control_bootstrap_draws.jsonl`; delete that file to refit from
+  scratch, otherwise a rerun resumes. Full run: ~14h on 6 workers.
 - Power is computed **before** fitting, on the analytic sample after
   non-varying strata are dropped — not on the assembled frame. Computing it on
   the frame overstates power by more than double and lets an underpowered null
   be reported as a null.
-- Four amendments are recorded in `PREREGISTRATION.md`. Any further change goes
+- Seven amendments are recorded in `PREREGISTRATION.md`. Any further change goes
   in as a numbered amendment with its reason, never as a quiet edit.
 
 ---

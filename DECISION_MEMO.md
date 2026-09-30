@@ -86,12 +86,13 @@ These are the parts a sceptical reader should check first.
 `PREREGISTRATION.md` fixes the question, the sample, the model and the decision
 rule. It was written while the event table was still a parameter sweep with no
 income data attached. Anything that changed afterwards is a **numbered
-amendment with its reason recorded** — there are six, and the original text
-stays in version history. Two of them were written after the results existed,
+amendment with its reason recorded** — there are seven, and the original text
+stays in version history. Three of them were written after the results existed,
 which is the dangerous kind, so each argues its own case rather than asserting
 it: Amendment 5 states plainly that the test it discusses was never actually
 run, and Amendment 6 explains why the substitute it authorises is *harder* on
-the result, not easier.
+the result, not easier. Amendment 7 fixed how that missing test would run, and
+was committed before it ran.
 
 **Nothing was looked at until the method was fixed.** Restoration time was
 never compared against income — not once, not exploratively — until the primary
@@ -198,10 +199,22 @@ every outage they have, in any weather.
 
 So the control did its job precisely: it showed that **the obvious comparison
 anyone would run first produces an income effect that disappears once you
-control for the things that actually differ**. Amendment 5 records this,
-including an admission that the properly-controlled version of that test has
-still not been run, and what its result would have to be to condemn the whole
-design.
+control for the things that actually differ**.
+
+That was the raw version. The proper version — the same model, run on the
+calm-day outages — has now been run (Amendment 7), with its pass/fail rule
+written down first.
+
+**It passed, narrowly.** On calm days the poorest counties come out about 5%
+slower, with a range of 0.898 to 1.011. That range includes "no difference",
+so by the rule fixed in advance the control passes and the storm result
+stands. Two honest caveats:
+
+- It cleared the line by about one percent.
+- Calm days have no storm to compare within, so counties were compared within
+  the same state on the same day instead. That is a looser comparison — run
+  the same looser way, the storm result itself moves from 4% to about 11% — so
+  this is a weaker test than a storm-by-storm one would be.
 
 ## The limits, stated plainly
 
