@@ -724,3 +724,47 @@ was edited.
 and the storm NULL stands.** The margin is about one percent, and the bridge
 shows the substitute stratum is looser than a storm episode, so the pass is
 reported as narrow. `analysis/negative_control_model_results.json`.
+
+---
+
+## Amendment 8 — 2026-09-30 — the robustness clause, with the registered estimator
+
+**Written before any weighted variant has been fitted.** Amendment 6 left
+section 6's robustness clause open because no available implementation took
+case weights and fitted this tie structure. This amendment closes that gap
+with code rather than a new dependency, and fixes how the result is read
+before it exists.
+
+### The estimator
+
+`analysis/fastcox.py`, already validated against lifelines and used for the
+registered bootstrap, is extended with **case weights** (the weighted Efron
+likelihood, as in R's `survival::coxph`) and a **cluster-robust sandwich over
+utilities** (Lin–Wei, Efron score residuals).
+
+**Gate, before any variant is read:** on the registered primary sample it must
+reproduce the registered lifelines fit — HR 0.96 and its cluster-robust
+interval [0.9038, 1.0197] — to within 0.002 on each figure. If it does not,
+nothing below runs and the failure is recorded.
+
+### What is fitted
+
+All 33 variants from Amendment 6 — same rows, same covariates, now **IPW-weighted
+and cluster-robust**, which is the registered specification. The statsmodels
+table is kept beside it, not overwritten.
+
+### How it is read — fixed now
+
+1. **Positive rule (section 6).** Any variant with weighted HR ≤ 0.90 and an
+   interval excluding 1.0 would contradict the NULL. For any variant whose
+   point estimate is ≤ 0.90, the interval that decides is the registered one:
+   the 1,000-resample cluster bootstrap (Amendment 4), fitted for that variant.
+2. **Sign (section 7).** If the sign of log HR flips across variants, that is
+   reported as the segmentation or join driving the result.
+3. **Sandwich intervals are descriptive.** Amendment 4 showed they under-cover;
+   a variant whose sandwich interval excludes 1.0 is counted and reported, and
+   gets the bootstrap before any reading is attached to it.
+
+**The clause is satisfied in letter** if no variant meets the positive rule
+under its registered interval and the sign does not flip. Otherwise the NULL
+is reported as not robust, with the variants that broke it named.
