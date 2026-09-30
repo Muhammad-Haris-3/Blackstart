@@ -768,3 +768,38 @@ table is kept beside it, not overwritten.
 **The clause is satisfied in letter** if no variant meets the positive rule
 under its registered interval and the sign does not flip. Otherwise the NULL
 is reported as not robust, with the variants that broke it named.
+
+---
+
+## Amendment 9 — 2026-09-30 — the gate passed on the estimate and failed on the interval
+
+**Written after the Amendment 8 gate ran and before any variant was fitted.**
+
+| On the registered primary sample | Point | Cluster-robust interval |
+|---|---:|---|
+| Registered lifelines fit | 0.9600 | [0.9038, 1.0197] |
+| Weighted `fastcox` | **0.9600** | [0.9096, 1.0132] |
+
+The point estimate reproduces exactly; the coefficients agree to ~1e-8 on
+synthetic data as well. **The interval misses the 0.002 gate by 0.006.**
+
+The cause was isolated before anything else ran. On synthetic data with
+continuous times the two sandwiches agree to every printed digit; with times
+on a grid they differ by 1–3%. The difference is how score residuals treat
+tied events: `fastcox` uses Efron residuals (R's `coxscore`), lifelines does
+not. On this outcome, where ties are the norm, that is enough to move the
+interval.
+
+**What follows, fixed now:**
+
+- The gate is recorded as **failed on the interval**. `fastcox` sandwich
+  intervals are **not used** anywhere in the robustness table — not as
+  evidence, not as description.
+- The gate **passed on the point estimate**, which is what Amendment 8's
+  reading turns on: a variant can only meet the positive rule if its weighted
+  HR is ≤ 0.90, and any such variant is decided by its own 1,000-resample
+  cluster bootstrap, as Amendment 8 already required.
+- Sign (section 7) is read from the weighted point estimates.
+
+So the clause is decided by the validated point estimates and, where needed,
+the registered bootstrap. The unvalidated interval plays no part.
