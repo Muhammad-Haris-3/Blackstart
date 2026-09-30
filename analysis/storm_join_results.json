@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-09-02T18:58:34Z",
+  "run_at": "2026-09-30T20:49:41Z",
   "windows": {
     "primary_6_24": {
       "hours_before": 6,
@@ -27,7 +27,7 @@
       "pct_at_grid_floor": 7.86,
       "pct_multiply_matched": 11.71,
       "total_customer_hours": 6138801234.75,
-      "seconds": 3.0
+      "seconds": 4.3
     },
     "primary_6_24__dst": {
       "matched_events": 262908,
@@ -40,7 +40,7 @@
       "pct_at_grid_floor": 7.86,
       "pct_multiply_matched": 11.64,
       "total_customer_hours": 6113222456.25,
-      "seconds": 3.0
+      "seconds": 4.5
     },
     "tight_3_12__std": {
       "matched_events": 237276,
@@ -53,7 +53,7 @@
       "pct_at_grid_floor": 7.67,
       "pct_multiply_matched": 9.61,
       "total_customer_hours": 5596027539.75,
-      "seconds": 3.1
+      "seconds": 4.7
     },
     "tight_3_12__dst": {
       "matched_events": 237094,
@@ -66,7 +66,7 @@
       "pct_at_grid_floor": 7.7,
       "pct_multiply_matched": 9.6,
       "total_customer_hours": 5575328357.0,
-      "seconds": 2.9
+      "seconds": 2.4
     },
     "loose_12_48__std": {
       "matched_events": 298860,
@@ -79,7 +79,7 @@
       "pct_at_grid_floor": 8.0,
       "pct_multiply_matched": 15.42,
       "total_customer_hours": 6327194852.25,
-      "seconds": 3.6
+      "seconds": 2.4
     },
     "loose_12_48__dst": {
       "matched_events": 298744,
@@ -92,7 +92,7 @@
       "pct_at_grid_floor": 7.99,
       "pct_multiply_matched": 15.39,
       "total_customer_hours": 6327440577.75,
-      "seconds": 4.3
+      "seconds": 3.3
     }
   },
   "amendment_2_check": {

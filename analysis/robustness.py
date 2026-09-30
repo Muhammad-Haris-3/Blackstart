@@ -225,19 +225,22 @@ def fit_weighted(m: pd.DataFrame) -> dict:
     Amendment 8's gate (Amendment 9), and any variant whose point estimate
     could meet the positive rule is decided by its own bootstrap instead.
     """
-    from fastcox import stratified_cox
+    from fastcox import _blocks, _stratum_terms, stratified_cox
 
     if m.empty or m["episode_id"].nunique() < 2 or len(m) < 100:
         return {"fitted": False, "reason": "no strata retain exposure variation"}
     cols = [c for c in m.columns if c not in NON_COVARIATES]
-    beta = stratified_cox(
-        m[cols].to_numpy(float), m["restore_h"].to_numpy(float),
-        m["event_observed"].to_numpy(np.int64), m["episode_id"].to_numpy(),
-        weights=m["ipw_trimmed"].to_numpy(float),
-    )
+    args = (m[cols].to_numpy(float), m["restore_h"].to_numpy(float),
+            m["event_observed"].to_numpy(np.int64), m["episode_id"].to_numpy())
+    w = m["ipw_trimmed"].to_numpy(float)
+    beta = stratified_cox(*args, weights=w)
     i = cols.index("is_q1")
-    if not np.isfinite(beta[i]):
-        return {"fitted": False, "reason": "did not converge"}
+    # The score at the returned coefficients (Amendment 10): ~0 is a maximum,
+    # anything else is a stalled fit that must not pass as a result.
+    g = sum(_stratum_terms(Xs, ts, es, beta, ws)[1] for Xs, ts, es, ws, _ in _blocks(*args, w))
+    gmax = float(np.max(np.abs(g)))
+    if not np.isfinite(beta[i]) or gmax > 1e-4:
+        return {"fitted": False, "reason": f"did not converge (max |score| {gmax:.1e})"}
     return {
         "fitted": True,
         "estimator": "fastcox stratified Efron Cox, IPW-weighted (registered spec)",
@@ -246,6 +249,7 @@ def fit_weighted(m: pd.DataFrame) -> dict:
         "events": int(m["event_observed"].sum()),
         "episodes": int(m["episode_id"].nunique()),
         "hazard_ratio": round(float(np.exp(beta[i])), 4),
+        "max_abs_score": gmax,
         "terms": {c: round(float(np.exp(b)), 4) for c, b in zip(cols, beta)},
     }
 

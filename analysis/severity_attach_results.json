@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-09-12T15:40:12Z",
+  "run_at": "2026-09-30T20:52:26Z",
   "fields_available": {
     "gust": true,
     "temp": true,
@@ -12,9 +12,9 @@
   "matched_with_gust": 261845,
   "pct_matched_with_gust": 99.52,
   "storm_class": {
-    "convective": 115651,
-    "other": 75588,
-    "synoptic": 71879
+    "convective": 115465,
+    "other": 75688,
+    "synoptic": 71965
   },
   "gust_band": {
     "p0-50": 77270,
