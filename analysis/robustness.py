@@ -322,6 +322,7 @@ def _row(v, audit, sample_audit, fit, converged, n_events, t0) -> dict:
         "pct_rows_retained": sample_audit.get("pct_rows_retained"),
         "estimator": fit.get("estimator"),
         "hazard_ratio": fit.get("hazard_ratio"),
+        "max_abs_score": fit.get("max_abs_score"),
         "ci_low_model_based": fit.get("ci_low_model_based"),
         "ci_high_model_based": fit.get("ci_high_model_based"),
         "p_value": fit.get("p_value"),
