@@ -880,3 +880,21 @@ is rank-deficient **within strata**, which is where a stratified Cox lives.
   since their score was already ~0 and the income coefficient does not depend
   on the flat direction.
 - `sev_x_convective` varies within strata (1,624 of 4,232) and stays.
+
+### Result — the robustness clause, 2026-10-01
+
+All 33 variants refitted fresh under Amendments 10 and 11, with the registered
+weighted specification. `analysis/robustness_weighted_results.json`.
+
+| | |
+|---|---:|
+| Fitted and converged | **33 of 33** (largest score at the returned coefficients 4.4e-6) |
+| Hazard ratio range | **0.9118 to 0.9844**, median 0.9604 |
+| Variants at or below 0.90 | **none** — no bootstrap required |
+| Sign flips | none |
+| Registered primary, refitted | 0.9600, unchanged |
+
+**Section 6's robustness clause is satisfied in letter, under the registered
+specification.** No variant can meet the positive rule, since none reaches
+HR 0.90. Amendment 6's "satisfied in substance, not in letter" is superseded.
+The NULL stands.
