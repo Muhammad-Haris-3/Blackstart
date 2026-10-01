@@ -4,12 +4,13 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Methodology",
   description:
-    "Seven amendments to a pre-registered study: a rule that could not be " +
+    "Eleven amendments to a pre-registered study: a rule that could not be " +
     "measured, a physics paradox that inverted its own hypothesis, a bias " +
     "that evaporated under more replications, a confidence interval that was " +
     "quietly too narrow, a negative control that found confounding instead of " +
     "falsification, statistical software that could not fit two thirds of " +
-    "the robustness checks, and a control that needed a stratum it did not have.",
+    "the robustness checks, a control that needed a stratum it did not have, " +
+    "and the input that had been stalling the fits all along.",
 };
 
 import { INK, INK_SOFT, INK_MUTED as MUTED, RULE } from "@/lib/tokens";
@@ -35,7 +36,7 @@ export default function Methodology() {
         className="mt-6 text-4xl font-bold tracking-tight"
         style={{ color: INK }}
       >
-        Seven times the plan was wrong
+        Eleven times the plan was wrong
       </h1>
 
       <p className="mt-4 text-lg leading-relaxed" style={{ color: INK_SOFT }}>
@@ -46,7 +47,7 @@ export default function Methodology() {
       </p>
 
       <p className="mt-4 leading-relaxed" style={{ color: INK_SOFT }}>
-        Seven amendments follow. Each was forced by something that turned out not
+        Eleven amendments follow. Each was forced by something that turned out not
         to hold, and each is recorded with the reason rather than quietly
         reinterpreted. One is an amendment that was pre-authorised and then{" "}
         <strong>not made</strong>, because the evidence for it dissolved. Three
@@ -362,6 +363,36 @@ export default function Methodology() {
         </Aside>
       </Amendment>
 
+      <Amendment
+        n={11}
+        title="The input the model could never see"
+        stakes="Whether the robustness clause can be met in letter"
+      >
+        <p>
+          Amendments 8 to 10 refitted the 33 robustness checks with the
+          registered weighted model. One variant came back at{" "}
+          <strong>0.8973</strong> — under the line — and then refused to
+          reproduce: rebuilt, the same rows gave <strong>0.9647</strong>.
+          Chasing that found a real but minor defect (a storm&rsquo;s type was
+          picked at random on ties) and then the actual cause.
+        </p>
+        <p>
+          A storm&rsquo;s type is the same for every county it hits. The model
+          compares counties <em>within</em> a storm, so that input never varies
+          where the model looks — in <strong>0 of 4,232</strong> storms. Its
+          effect cannot be estimated, and the fitting routine could wander
+          along that blind direction and stop somewhere wrong. That is what
+          produced the 0.8973, and almost certainly why the original software
+          reported &ldquo;collinearity&rdquo; and failed on 23 of 33.
+        </p>
+        <p>
+          Dropped from the fit, the headline does not move (<strong>0.9600</strong>).
+          All <strong>33 of 33</strong> checks converge, from{" "}
+          <strong>0.912</strong> to <strong>0.984</strong>. None reaches 0.90,
+          so the robustness clause is met in letter, not only in substance.
+        </p>
+      </Amendment>
+
       <section className="mt-16 rounded-lg border border-dashed p-6" style={{ borderColor: RULE }}>
         <h2 className="text-lg font-semibold" style={{ color: INK }}>
           What the blinding protected, and what it produced
@@ -389,15 +420,14 @@ export default function Methodology() {
           can see, and the storms that produce a within-episode contrast. That
           restriction belongs in the headline, not the appendix. The adjusted
           negative control of Amendment 5 has now run and passed, narrowly
-          (Amendment 7). One condition remains open and is recorded as open: the
-          robustness clause of Amendment 6, which needs an implementation
-          carrying both case weights and this tie structure.
+          (Amendment 7). The robustness clause of Amendment 6 has been met in letter
+          (Amendment 11). Every registered condition is now satisfied.
         </p>
       </section>
 
       <p className="mt-10 text-xs" style={{ color: MUTED }}>
         Every figure on this page regenerates from the scripts in the repository.
-        The full pre-registration, with all seven amendments in their original
+        The full pre-registration, with all eleven amendments in their original
         wording, is committed in{" "}
         <code style={{ color: INK_SOFT }}>PREREGISTRATION.md</code>.
       </p>

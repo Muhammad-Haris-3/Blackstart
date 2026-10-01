@@ -86,8 +86,8 @@ These are the parts a sceptical reader should check first.
 `PREREGISTRATION.md` fixes the question, the sample, the model and the decision
 rule. It was written while the event table was still a parameter sweep with no
 income data attached. Anything that changed afterwards is a **numbered
-amendment with its reason recorded** — there are seven, and the original text
-stays in version history. Three of them were written after the results existed,
+amendment with its reason recorded** — there are eleven, and the original text
+stays in version history. Several were written after the results existed,
 which is the dangerous kind, so each argues its own case rather than asserting
 it: Amendment 5 states plainly that the test it discusses was never actually
 run, and Amendment 6 explains why the substitute it authorises is *harder* on
@@ -165,11 +165,13 @@ computed. None of them produced the finding.** The estimate moved between 0.91
 and 0.98; the threshold for declaring a real effect was 0.90, and nothing
 reached it.
 
-One caveat, stated because it is the kind of thing that gets buried: those 33
-checks had to be run with different statistical software than the headline
-result, because the original software could not compute 23 of them. The
-substitute cannot apply one of the corrections the main analysis uses. Full
-detail is in Amendment 6.
+These 33 checks were first run with substitute software, because the
+original could not compute 23 of them. They have since been **re-run with the
+exact method the headline uses**, after finding why it failed: one input, the
+storm's type, is the same for every county in a storm, so a within-storm
+comparison cannot estimate it and the fitting could stall. With that fixed,
+all 33 complete, ranging from 0.91 to 0.98, and none reaches 0.90. Full detail
+is in Amendments 8 to 11.
 
 ### The pattern inside the nulls
 

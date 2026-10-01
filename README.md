@@ -19,6 +19,7 @@ answered at all.
 > | **M2** — join outages to the storms that caused them | **complete**, severity panel complete |
 > | **M3** — fit the model | **complete — NULL** |
 > | Negative control (Amendments 5, 7) | **passed, narrowly** |
+> | Robustness, 33 variants (Amendments 6, 8–11) | **passed** — HR 0.912 to 0.984 |
 >
 > **After the same storm, the poorest counties are not restored measurably
 > slower than the richest.** Hazard ratio 0.96, bootstrap interval
@@ -130,7 +131,7 @@ storms carries the estimate.
 
 ---
 
-## The seven amendments
+## The eleven amendments
 
 Each was made because something turned out to be wrong. Full text in
 [`PREREGISTRATION.md`](PREREGISTRATION.md).
@@ -142,8 +143,12 @@ Each was made because something turned out to be wrong. Full text in
 | **3** | **ERA5 detects storms but cannot rank them.** Against measured gusts r = −0.054, and the relationship inverts at the top end — but it separates storm days from calm ones at AUC 0.949 in January against 0.686 in June. Severity became an ordinal county-relative percentile interacted with storm class. |
 | **4** | A 3% bias at 40 replications **evaporated at 200** (−1.00%, 1.42 SE) so the pre-authorised amendment was **not** made — but the intervals under-covered at 91.5%, so the interval now comes from a cluster bootstrap over utilities, gated at ≥94% coverage. |
 | **5** | The raw calm-day control showed a **steeper** income gradient than storms (1.67× vs 1.20×). Those are unadjusted medians and falsify nothing; the real test is the primary model fitted to calm days, specified with its decision rule in advance. |
-| **6** | lifelines **could not fit 23 of 33** robustness variants (ties, not collinearity). statsmodels fits all 33: HR 0.913–0.980, none reaching 0.90. Satisfied in substance, not in letter — left open. |
+| **6** | lifelines **could not fit 23 of 33** robustness variants (ties, not collinearity). statsmodels fits all 33: HR 0.913–0.980, none reaching 0.90. Left open until Amendment 11 found why. |
 | **7** | Calm days have no storm to stratify on, so the control uses **state × day**, fixed before fitting. Result: HR 0.95, bootstrap [0.898, 1.011] — **passes**. The coarser stratum moves the storm estimate to 0.89, so it is a weaker test than a storm-level one. |
+| **8** | The robustness clause refitted with the **registered weighted model**, written in before fitting: `fastcox` extended with case weights, gated on reproducing the registered fit. |
+| **9** | The gate **passed on the estimate** (0.9600 exactly) **and failed on the interval**, so that interval is never used. Only point estimates decide, plus a bootstrap for any variant at or below 0.90. |
+| **10** | One variant came back 0.8973 and **did not reproduce** (0.9647). On the way: a storm's type was picked **at random on ties**. Fixed to alphabetical. |
+| **11** | The real cause: the storm-type input is **constant within every storm**, so the model cannot estimate it and the fit could stall. Dropped from the fit; main result unchanged. Re-run: **33 of 33 converge, HR 0.912–0.984, none reach 0.90.** |
 
 ---
 
@@ -184,9 +189,9 @@ refused to run on an incomplete weather panel.
 `analysis/export_negative_control.py` shipped every income cell `null` behind an
 `--unlock` flag, used once, after the primary model had its answer.
 
-**One condition is still open:** Amendment 6's robustness clause needs a Cox
-implementation that takes case weights and fits this tie structure. It is
-recorded as open, not marked done.
+**Every registered condition is now met.** The robustness clause was closed
+by fitting the registered weighted model to all 33 variants (Amendments 8–11),
+after finding the defect that had stopped every earlier attempt.
 
 **Power is computed before fitting, not after**, so a null cannot afterwards be
 relabelled an underpowered shrug or the reverse.
@@ -227,7 +232,7 @@ python analysis/eligibility.py               # M1: apply the registered exclusio
 python analysis/storm_join.py                # M2: match events to storm episodes
 python analysis/attach_severity.py           # M2: severity, per Amendment 3
 python analysis/run_model.py                 # M3 -- refuses to run on partial severity
-python analysis/robustness.py                # Amendment 6: 33 variants
+python analysis/robustness.py --weighted     # Amendments 8-11: 33 variants, registered spec
 python analysis/negative_control_model.py    # Amendment 7: the calm-day control
 ```
 

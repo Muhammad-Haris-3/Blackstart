@@ -11,7 +11,7 @@ first establishes whether the data can honestly answer that.
 
 **Status:** M0–M3 complete. **Verdict: NULL** (HR 0.96, bootstrap [0.88, 1.04]).
 Negative control (Amendments 5, 7) **passed narrowly**: HR 0.95, [0.898, 1.011].
-Open: Amendment 6's robustness clause (needs weights + tie handling).
+Robustness (Amendments 8–11): 33 of 33 variants, HR 0.912–0.984. **Nothing open.**
 
 ---
 
@@ -27,11 +27,16 @@ analysis still goes in as a numbered amendment written *before* it is fitted.
 - `analysis/negative_control_model.py` checkpoints its bootstrap to
   `negative_control_bootstrap_draws.jsonl`; delete that file to refit from
   scratch, otherwise a rerun resumes. Full run: ~14h on 6 workers.
+- **Storm type is constant within a storm**, so a stratified model cannot
+  estimate it. `fastcox` drops such columns; anything else must too, or
+  Newton wanders and stalls (Amendment 11). This is what lifelines'
+  "collinearity" error was really about.
+- DuckDB `mode()` breaks ties at random. Never use it in the pipeline.
 - Power is computed **before** fitting, on the analytic sample after
   non-varying strata are dropped — not on the assembled frame. Computing it on
   the frame overstates power by more than double and lets an underpowered null
   be reported as a null.
-- Seven amendments are recorded in `PREREGISTRATION.md`. Any further change goes
+- Eleven amendments are recorded in `PREREGISTRATION.md`. Any further change goes
   in as a numbered amendment with its reason, never as a quiet edit.
 
 ---
