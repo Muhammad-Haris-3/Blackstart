@@ -189,9 +189,20 @@ refused to run on an incomplete weather panel.
 `analysis/export_negative_control.py` shipped every income cell `null` behind an
 `--unlock` flag, used once, after the primary model had its answer.
 
-**Every registered condition is now met.** The robustness clause was closed
+**The decision rule's conditions are met.** The robustness clause was closed
 by fitting the registered weighted model to all 33 variants (Amendments 8–11),
 after finding the defect that had stopped every earlier attempt.
+
+**Three pre-registered checks have not been run**, and are listed here rather
+than left out:
+
+- **Placebo window** — the same model on the 14 days *before* each storm.
+- **Negative-control exposure** — county land area substituted for income.
+- **Worst-case bounds** — whether the answer could flip if the unobserved
+  counties were as unfavourable as possible.
+
+They would strengthen the result; none is part of the section 6 decision rule
+that produced the verdict.
 
 **Power is computed before fitting, not after**, so a null cannot afterwards be
 relabelled an underpowered shrug or the reverse.

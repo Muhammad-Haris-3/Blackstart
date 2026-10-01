@@ -11,7 +11,9 @@ first establishes whether the data can honestly answer that.
 
 **Status:** M0–M3 complete. **Verdict: NULL** (HR 0.96, bootstrap [0.88, 1.04]).
 Negative control (Amendments 5, 7) **passed narrowly**: HR 0.95, [0.898, 1.011].
-Robustness (Amendments 8–11): 33 of 33 variants, HR 0.912–0.984. **Nothing open.**
+Robustness (Amendments 8–11): 33 of 33 variants, HR 0.912–0.984.
+**Not yet run (pre-registered in section 5/6):** placebo window, negative-control
+exposure (land area), Manski worst-case bounds.
 
 ---
 

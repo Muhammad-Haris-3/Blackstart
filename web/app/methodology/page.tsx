@@ -421,7 +421,9 @@ export default function Methodology() {
           restriction belongs in the headline, not the appendix. The adjusted
           negative control of Amendment 5 has now run and passed, narrowly
           (Amendment 7). The robustness clause of Amendment 6 has been met in letter
-          (Amendment 11). Every registered condition is now satisfied.
+          (Amendment 11). Three pre-registered checks have <strong>not</strong>
+          been run: a placebo window before each storm, land area substituted
+          for income, and worst-case bounds for the unobserved counties.
         </p>
       </section>
 
