@@ -29,6 +29,17 @@ answered at all.
 
 ---
 
+## Power BI dashboard
+
+The result on one page, built from [`powerbi/prepare.py`](powerbi/prepare.py), which reads the
+committed `analysis/` results: after the same storm the poorest counties are not restored measurably
+slower than the richest (hazard ratio 0.96, bootstrap interval 0.88 to 1.04), all 33 robustness
+variants sit between 0.91 and 0.98, the calm-day control returns 0.95, and the counties missing from
+the archive are graded by who owns the wires, not by income. Open
+[`powerbi/Blackstart Dashboard.pbix`](powerbi/) in the free Power BI Desktop to explore it.
+
+![Blackstart dashboard](powerbi/blackstart-dashboard.png)
+
 ## The problem, in one example
 
 Two counties are hit by the same storm, on the same night, by the same wind.

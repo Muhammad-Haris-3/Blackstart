@@ -36,3 +36,6 @@ web/public/data/*
 !web/public/data/negative_control.json
 !web/public/data/manifest.json
 web/.claude/
+
+powerbi/data/
+powerbi/*.pdf
